@@ -1,0 +1,25 @@
+{
+  "entry": "tests/VisualConsoleFixture.tsx",
+  "waitFor": "text:OpenClaw Shell",
+  "sizes": [[1440, 900], [1040, 720], [760, 520]],
+  "schemes": ["dark", "light"],
+  "settleMs": 400,
+  "shots": [
+    {
+      "name": "01-console",
+      "steps": [
+        { "pressIfShows": "label:Close settings" },
+        { "press": "label:Open Scratchpad" },
+        { "waitFor": "text:Send your first message" }
+      ]
+    },
+    {
+      "name": "02-settings",
+      "steps": [
+        { "pressIfShows": "label:Close settings" },
+        { "press": "label:Settings" },
+        { "waitFor": "id:settings-content" }
+      ]
+    }
+  ]
+}

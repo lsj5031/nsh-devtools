@@ -1,0 +1,15 @@
+{
+  "name": "uicheck demo",
+  "cssVars": {
+    "light": {
+      "background": "#ffffff",
+      "foreground": "#1a1a1a",
+      "muted-foreground": "#bbbbbb"
+    },
+    "dark": {
+      "background": "#202020",
+      "foreground": "#ffffff",
+      "muted-foreground": "#444444"
+    }
+  }
+}

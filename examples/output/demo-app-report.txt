@@ -1,0 +1,29 @@
+nsh-uicheck  demo-app  420x320  light  (windows)
+5 error(s), 9 warning(s), 1 info  |  17 views  |  11 rules
+
+  ERROR   contrast: contrast 2.17:1 (needs 4.5:1) for 15px/400 text #b0b0b0ff on #ffffffff, e.g. "Low contrast 15px label" [view:14]
+
+  ERROR   target-size: button "Tiny" is 14x14 (minimum 24pt, error below 16pt) [label:Tiny]
+
+  ERROR   token-contrast: (light) muted-foreground on background: 1.92:1 (needs 4.5:1)
+  ERROR   token-contrast: (dark) muted-foreground on background: 1.67:1 (needs 4.5:1)
+
+  ERROR   unnamed-interactive: button at 36x28 has no accessible name [view:12]
+
+  WARNING grid-spacing: vertical gap 6pt between "Overlay" and view:28 is off the 4pt grid [view:28]
+  WARNING grid-spacing: horizontal gap 7pt between "Asymmetric" and "Padding" is off the 4pt grid [view:24]
+  WARNING grid-spacing: right inset 6pt of "Asymmetric Padding" is off the 4pt grid [view:18]
+
+  WARNING near-misalignment: row siblings "Asymmetric Padding" and "Overlay" have the same height but top edges differ by 6pt [label:Overlay]
+  WARNING near-misalignment: row siblings view:30 and view:32 have the same height but top edges differ by 2pt [view:32]
+
+  WARNING off-window: view view:40 spills outside the 420x320 window (right by 40, bottom by 20) [view:40]
+
+  WARNING padding-symmetry: "Asymmetric Padding" has asymmetric horizontal padding: left 16pt, right 6pt [view:18]
+
+  WARNING sibling-overlap: siblings "Asymmetric Padding" and "Overlay" overlap by 40x26pt [label:Overlay]
+
+  WARNING target-size: button "Small" is 20x20 (minimum 24pt, error below 16pt) [label:Small]
+
+  INFO    clipped: button "Clipped control" is clipped by an ancestor (scroll content also reports as clipped) [label:Clipped control]
+

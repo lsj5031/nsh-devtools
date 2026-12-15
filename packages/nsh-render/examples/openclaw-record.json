@@ -1,0 +1,19 @@
+{
+  "entry": "tests/VisualConsoleFixture.tsx",
+  "waitFor": "text:OpenClaw Shell",
+  "viewport": [1040, 720],
+  "scheme": "dark",
+  "holdAfterStepMs": 350,
+  "steps": [
+    { "pressIfShows": "label:Close settings" },
+    { "press": "label:Open Packaging" },
+    { "waitFor": "text:Desktop build" },
+    { "hold": 700 },
+    { "type": { "selector": "label:Message OpenClaw", "text": "Hello from the nsh-devtools spike." } },
+    { "hold": 900 },
+    { "press": "label:Settings" },
+    { "hold": 900 },
+    { "press": "label:Close settings" },
+    { "hold": 500 }
+  ]
+}

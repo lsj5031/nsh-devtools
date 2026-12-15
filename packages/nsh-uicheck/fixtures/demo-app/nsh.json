@@ -1,0 +1,11 @@
+{
+  "name": "uicheck demo",
+  "id": "dev.nsh.devtools.uicheckdemo",
+  "version": "0.1.0",
+  "build": 1,
+  "window": {
+    "title": "uicheck demo",
+    "defaultSize": { "width": 420, "height": 320 },
+    "minSize": { "width": 320, "height": 240 }
+  }
+}

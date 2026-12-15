@@ -1,0 +1,6 @@
+node_modules/
+target/
+.nsh/
+.nsh-uicheck/
+.nsh-render/
+*.log
