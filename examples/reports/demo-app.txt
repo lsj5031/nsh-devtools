@@ -1,0 +1,30 @@
+nsh-devtools lint  demo-app  420x320  light  (windows)
+6 error(s), 7 warning(s), 1 info  |  18 views  |  11 rules  |  source viewScan
+
+  ERROR   contrast: contrast 2.17:1 (needs 4.5:1) for 15px/400 text #b0b0b0ff on #ffffffff, e.g. "Low contrast 15px label" [view:14]
+
+  ERROR   off-window: view view:44 spills outside the 420x320 window (right by 40, bottom by 20) [view:44]
+
+  ERROR   target-size: button "Tiny" is 14x14 (minimum 24pt, error below 16pt) [label:Tiny]
+
+  ERROR   token-contrast: (light) muted-foreground on background: 1.92:1 (needs 4.5:1)
+  ERROR   token-contrast: (dark) muted-foreground on background: 1.67:1 (needs 4.5:1)
+
+  ERROR   unnamed-interactive: button at 36x28 has no accessible name [view:12]
+
+  WARNING grid-spacing: horizontal gap 7pt between "Asymmetric" and "Padding" is off the 2pt grid [view:28]
+
+  WARNING near-misalignment: row siblings view:34 and view:36 have the same height but top edges differ by 2pt [view:36]
+
+  WARNING padding-symmetry: "Asymmetric Padding" has asymmetric horizontal padding: left 16pt, right 6pt [view:22]
+
+  WARNING sibling-overlap: siblings "Off scale 17px label" and "Overlay" overlap by 40x10pt [label:Overlay]
+  WARNING sibling-overlap: siblings "Asymmetric Padding" and "Overlay" overlap by 40x10pt [label:Overlay]
+
+  WARNING target-size: button "Small" is 20x20 (minimum 24pt, error below 16pt) [label:Small]
+
+  WARNING type-scale: font size 17pt is off the type scale (1 text, e.g. "Off scale 17px label") [view:18]
+
+  INFO    clipped: button "Clipped control" is clipped by an ancestor (scroll content also reports as clipped) [label:Clipped control]
+
+total: 1 snapshot(s), 6 error(s), 7 warning(s), 1 info

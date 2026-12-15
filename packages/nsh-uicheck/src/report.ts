@@ -2,12 +2,17 @@
 
 import type { Finding, Report } from "./types";
 
+function screenOf(report: Report): string {
+  const screen = report.screen ? `  [${report.screen}]` : "";
+  return `${report.viewport.width}x${report.viewport.height}  ${report.colorScheme}  (${report.platform})${screen}`;
+}
+
 export function formatText(report: Report, opts: { maxFindings?: number; verbose?: boolean } = {}): string {
   const max = opts.maxFindings ?? 80;
   const lines: string[] = [];
   const s = report.summary;
-  lines.push(`nsh-uicheck  ${report.app}  ${report.viewport.width}x${report.viewport.height}  ${report.colorScheme}  (${report.platform})`);
-  lines.push(`${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info  |  ${s.nodes} views  |  ${s.rulesRun} rules`);
+  lines.push(`nsh-devtools lint  ${report.app}  ${screenOf(report)}`);
+  lines.push(`${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info  |  ${s.nodes} views  |  ${s.rulesRun} rules  |  source ${report.source}`);
   const shown = report.findings.slice(0, max);
   let lastRule = "";
   for (const f of shown) {
@@ -33,10 +38,12 @@ export function formatText(report: Report, opts: { maxFindings?: number; verbose
 
 export function formatMarkdown(report: Report): string {
   const s = report.summary;
+  const title = report.screen ? `${report.app} / ${report.screen}` : report.app;
   const lines: string[] = [];
-  lines.push(`# nsh-uicheck: ${report.app}`);
+  lines.push(`## nsh-devtools lint: ${title}`);
   lines.push("");
-  lines.push(`- Screen: ${report.viewport.width}x${report.viewport.height}, ${report.colorScheme}, ${report.platform}`);
+  lines.push(`- Screen: ${screenOf(report).trim()}`);
+  lines.push(`- Source: ${report.source}`);
   lines.push(`- Result: ${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info, ${s.nodes} views, ${s.rulesRun} rules`);
   lines.push("");
   lines.push("| Severity | Rule | Message | Selector |");
@@ -46,9 +53,10 @@ export function formatMarkdown(report: Report): string {
   }
   lines.push("");
   if (report.notes.length) {
-    lines.push("## Notes");
+    lines.push("### Notes");
     lines.push("");
     for (const note of report.notes) lines.push(`- ${note}`);
+    lines.push("");
   }
   return lines.join("\n");
 }

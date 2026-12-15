@@ -38,6 +38,11 @@ export interface TextStyle {
 
 export interface NodeSnapshot {
   id: number;
+  /** View kind from `app.layoutTree()`; `null` in the view scan fallback. */
+  type?: string | null;
+  testID?: string | null;
+  /** Selector that addresses this node, when one is known. */
+  selector?: string | null;
   box: Box;
   hidden: boolean;
   clipped: boolean;
@@ -50,12 +55,18 @@ export interface NodeSnapshot {
   text?: TextStyle | null;
 }
 
+export type SnapshotSource = "layoutTree" | "viewScan";
+
 export interface Snapshot {
   app: string;
   entry: string;
   platform: string;
   colorScheme: string;
   viewport: { width: number; height: number };
+  /** Name of the screen in the flow script (when linting a flow). */
+  screen?: string;
+  /** Which source collected the tree: upstream `app.layoutTree()` or the `view:<id>` scan. */
+  source: SnapshotSource;
   nodes: NodeSnapshot[];
   texts: string[];
   capturedAt: string;
@@ -80,10 +91,12 @@ export interface TokenSet {
 }
 
 export interface UicheckConfig {
-  /** Spacing grid in points (default 4). */
+  /** Spacing grid in points (default 2: accepts 2pt half-steps; set 4 for a strict 4pt grid). */
   grid?: number;
   /** Tolerance around grid steps in points (default 0.6). */
   gridTolerance?: number;
+  /** Gaps and insets smaller than this are ignored as optical adjustments (default 4). */
+  minSpacing?: number;
   /** Interactive target minimum, warning (default 24). */
   minTarget?: number;
   /** Interactive target minimum, error (default 16). */
@@ -100,7 +113,7 @@ export interface UicheckConfig {
   offWindowTolerance?: number;
   /** Overlap below this many points on either axis is ignored (default 2). */
   overlapTolerance?: number;
-  /** Sibling gaps above this are treated as flexible space, not spacing (default 48). */
+  /** Sibling gaps above this are treated as flexible space, not spacing (default 32). */
   maxSpacingGap?: number;
   /** Maximum findings per rule (default 20). */
   maxPerRule?: number;
@@ -128,6 +141,8 @@ export interface Report {
   platform: string;
   colorScheme: string;
   viewport: { width: number; height: number };
+  screen?: string;
+  source: SnapshotSource;
   capturedAt: string;
   summary: ReportSummary;
   findings: Finding[];

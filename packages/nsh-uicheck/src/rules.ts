@@ -54,6 +54,7 @@ interface ResolvedConfig {
   minContrastLarge: number;
   offWindowTolerance: number;
   overlapTolerance: number;
+  minSpacing: number;
   maxSpacingGap: number;
   maxPerRule: number;
   disable: Set<string>;
@@ -62,8 +63,9 @@ interface ResolvedConfig {
 }
 
 export const DEFAULT_CONFIG: UicheckConfig = {
-  grid: 4,
+  grid: 2,
   gridTolerance: 0.6,
+  minSpacing: 4,
   minTarget: 24,
   minTargetError: 16,
   fontSizes: [11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 48],
@@ -72,7 +74,7 @@ export const DEFAULT_CONFIG: UicheckConfig = {
   minContrastLarge: 3,
   offWindowTolerance: 0.5,
   overlapTolerance: 2,
-  maxSpacingGap: 48,
+  maxSpacingGap: 32,
   maxPerRule: 20,
   disable: [],
   contrastPairs: DEFAULT_CONTRAST_PAIRS,
@@ -91,6 +93,7 @@ export function resolveConfig(config: UicheckConfig = {}): ResolvedConfig {
     minContrastLarge: merged.minContrastLarge!,
     offWindowTolerance: merged.offWindowTolerance!,
     overlapTolerance: merged.overlapTolerance!,
+    minSpacing: merged.minSpacing!,
     maxSpacingGap: merged.maxSpacingGap!,
     maxPerRule: merged.maxPerRule!,
     disable: new Set(merged.disable ?? []),
@@ -101,6 +104,8 @@ export function resolveConfig(config: UicheckConfig = {}): ResolvedConfig {
 
 export interface Rule {
   name: string;
+  /** "reliable" rules gate CI (errors by default); "heuristic" rules warn. */
+  kind: "reliable" | "heuristic";
   description: string;
   run(ctx: RuleContext): Finding[];
 }
@@ -116,7 +121,7 @@ export interface RuleContext {
 function selectorOf(node: NodeSnapshot): string {
   const label = node.ax?.label?.trim();
   if (label) return `label:${label}`;
-  return `view:${node.id}`;
+  return node.selector ?? `view:${node.id}`;
 }
 
 function snippet(text: string, max = 40): string {
@@ -129,7 +134,8 @@ function nodeName(node: NodeSnapshot): string {
   if (label) return `"${snippet(label, 30)}"`;
   const name = node.ax?.name?.trim();
   if (name) return `"${snippet(name, 30)}"`;
-  return `view:${node.id}`;
+  if (node.type && node.type !== "view") return `${node.type}#${node.id}`;
+  return node.selector ? node.selector : `view:${node.id}`;
 }
 
 function offGrid(value: number, grid: number, tolerance: number): boolean {
@@ -142,11 +148,34 @@ function round(n: number, digits = 2): number {
   return Math.round(n * f) / f;
 }
 
+/** A view's own background is visible (some alpha). Inferred wrappers often have none. */
+function hasVisibleBackground(node: NodeSnapshot): boolean {
+  const parsed = parseColor(node.background);
+  return !!parsed && parsed.a > 0;
+}
+
+/** A child that spans most of the parent: the parent is a shell around content, not a padded card. */
+function hasDominantChild(parent: NodeSnapshot, visible: NodeSnapshot[]): boolean {
+  const w = parent.box.width;
+  const h = parent.box.height;
+  if (w <= 0 || h <= 0) return false;
+  return visible.some((k) => k.box.width >= w * 0.75 || k.box.height >= h * 0.75);
+}
+
+/** Text block: has a resolved text style, or is a role-less named view (text and its wrappers). */
+function looksLikeText(ctx: RuleContext, node: NodeSnapshot): boolean {
+  if (node.text) return true;
+  if (node.type === "text") return true;
+  if (node.ax?.role) return false;
+  return !!node.ax?.name?.trim();
+}
+
 // ---------------------------------------------------------------------------
 // Rules
 
 const targetSizeRule: Rule = {
   name: "target-size",
+  kind: "reliable",
   description: "Interactive views must be at least minTarget (warning) / minTargetError (error) points on both sides.",
   run(ctx) {
     const out: Finding[] = [];
@@ -176,6 +205,7 @@ const targetSizeRule: Rule = {
 
 const unnamedInteractiveRule: Rule = {
   name: "unnamed-interactive",
+  kind: "reliable",
   description: "Interactive views need an accessible name (label or inner text).",
   run(ctx) {
     const out: Finding[] = [];
@@ -201,6 +231,7 @@ const unnamedInteractiveRule: Rule = {
 
 const clippedRule: Rule = {
   name: "clipped",
+  kind: "heuristic",
   description: "Views cut by a clipping ancestor. In the JS path scroll content is also reported as clipped, so this is info-only.",
   run(ctx) {
     const out: Finding[] = [];
@@ -226,6 +257,7 @@ const clippedRule: Rule = {
 
 const offWindowRule: Rule = {
   name: "off-window",
+  kind: "reliable",
   description: "Unclipped views that spill outside the viewport.",
   run(ctx) {
     const out: Finding[] = [];
@@ -246,8 +278,8 @@ const offWindowRule: Rule = {
       if (overflowBottom > tol) sides.push(`bottom by ${round(overflowBottom)}`);
       out.push({
         rule: this.name,
-        severity: "warning",
-        message: `${node.ax?.role ?? "view"} ${nodeName(node)} spills outside the ${vw}x${vh} window (${sides.join(", ")})`,
+        severity: "error",
+        message: `${node.ax?.role ?? node.type ?? "view"} ${nodeName(node)} spills outside the ${vw}x${vh} window (${sides.join(", ")})`,
         nodeIds: [node.id],
         selector: selectorOf(node),
         bounds: node.box,
@@ -260,10 +292,11 @@ const offWindowRule: Rule = {
 
 const gridSpacingRule: Rule = {
   name: "grid-spacing",
+  kind: "heuristic",
   description: "Sibling gaps and child insets close to the spacing grid should sit on a grid step (heuristic parent inference).",
   run(ctx) {
     const out: Finding[] = [];
-    const { grid, gridTolerance, maxSpacingGap } = ctx.config;
+    const { grid, gridTolerance, maxSpacingGap, minSpacing } = ctx.config;
     for (const [parentId, kids] of ctx.children) {
       if (parentId === null) continue;
       const visible = kids.filter((k) => !isHidden(k) && k.box.width > 0 && k.box.height > 0);
@@ -278,7 +311,9 @@ const gridSpacingRule: Rule = {
           const yOverlap = Math.min(bottom(a.box), bottom(b.box)) - Math.max(a.box.y, b.box.y);
           if (yOverlap < 0.5 * Math.min(a.box.height, b.box.height)) continue;
           const gap = b.box.x - right(a.box);
-          if (gap <= 0.25 || gap > maxSpacingGap) continue;
+          if (gap < minSpacing || gap > maxSpacingGap) continue;
+          // Thin decorations (scrollbars, dividers, selection markers) are not spacing blocks.
+          if (a.box.width < 8 || b.box.width < 8) continue;
           if (offGrid(gap, grid, gridTolerance)) {
             out.push({
               rule: this.name,
@@ -303,7 +338,10 @@ const gridSpacingRule: Rule = {
           const xOverlap = Math.min(right(a.box), right(b.box)) - Math.max(a.box.x, b.box.x);
           if (xOverlap < 0.5 * Math.min(a.box.width, b.box.width)) continue;
           const gap = b.box.y - bottom(a.box);
-          if (gap <= 0.25 || gap > maxSpacingGap) continue;
+          if (gap < minSpacing || gap > maxSpacingGap) continue;
+          if (a.box.height < 8 || b.box.height < 8) continue;
+          // Vertical gaps between two text views are paragraph rhythm, not layout spacing.
+          if (looksLikeText(ctx, a) && looksLikeText(ctx, b)) continue;
           if (offGrid(gap, grid, gridTolerance)) {
             out.push({
               rule: this.name,
@@ -319,9 +357,11 @@ const gridSpacingRule: Rule = {
         }
       }
 
-      // Insets of the children block inside the parent (padding).
+      // Insets of the children block inside the parent (padding). Only a
+      // parent with its own visible background is read as a padded container.
       const parent = ctx.byId.get(parentId);
       if (!parent) continue;
+      if (!hasVisibleBackground(parent) || hasDominantChild(parent, visible)) continue;
       const minX = Math.min(...visible.map((k) => k.box.x));
       const maxX = Math.max(...visible.map((k) => right(k.box)));
       const minY = Math.min(...visible.map((k) => k.box.y));
@@ -333,7 +373,7 @@ const gridSpacingRule: Rule = {
         ["bottom", bottom(parent.box) - maxY],
       ];
       for (const [side, inset] of insets) {
-        if (inset <= 0.25 || inset > maxSpacingGap) continue;
+        if (inset < minSpacing || inset > maxSpacingGap) continue;
         if (!offGrid(inset, grid, gridTolerance)) continue;
         out.push({
           rule: this.name,
@@ -352,6 +392,7 @@ const gridSpacingRule: Rule = {
 
 const paddingSymmetryRule: Rule = {
   name: "padding-symmetry",
+  kind: "heuristic",
   description: "A container's content should keep the same padding on opposite sides (heuristic).",
   run(ctx) {
     const out: Finding[] = [];
@@ -360,7 +401,8 @@ const paddingSymmetryRule: Rule = {
       const parent = ctx.byId.get(parentId);
       if (!parent || isHidden(parent)) continue;
       const visible = kids.filter((k) => !isHidden(k) && k.box.width > 0 && k.box.height > 0);
-      if (visible.length === 0) continue;
+      if (visible.length < 2) continue;
+      if (!hasVisibleBackground(parent) || hasDominantChild(parent, visible)) continue;
       const minX = Math.min(...visible.map((k) => k.box.x));
       const maxX = Math.max(...visible.map((k) => right(k.box)));
       const minY = Math.min(...visible.map((k) => k.box.y));
@@ -370,7 +412,8 @@ const paddingSymmetryRule: Rule = {
       const top = minY - parent.box.y;
       const bottomInset = bottom(parent.box) - maxY;
       const maxPad = 32;
-      if (left > 0.5 && rightInset > 0.5 && left <= maxPad && rightInset <= maxPad && Math.abs(left - rightInset) > 1) {
+      const minPad = ctx.config.minSpacing;
+      if (left >= minPad && rightInset >= minPad && left <= maxPad && rightInset <= maxPad && Math.abs(left - rightInset) > 2) {
         out.push({
           rule: this.name,
           severity: "warning",
@@ -381,7 +424,7 @@ const paddingSymmetryRule: Rule = {
           detail: { axis: "horizontal", left: round(left), right: round(rightInset) },
         });
       }
-      if (top > 0.5 && bottomInset > 0.5 && top <= maxPad && bottomInset <= maxPad && Math.abs(top - bottomInset) > 1) {
+      if (top >= minPad && bottomInset >= minPad && top <= maxPad && bottomInset <= maxPad && Math.abs(top - bottomInset) > 2) {
         out.push({
           rule: this.name,
           severity: "warning",
@@ -399,6 +442,7 @@ const paddingSymmetryRule: Rule = {
 
 const siblingOverlapRule: Rule = {
   name: "sibling-overlap",
+  kind: "heuristic",
   description: "Visible siblings should not overlap unless one contains the other.",
   run(ctx) {
     const out: Finding[] = [];
@@ -415,6 +459,9 @@ const siblingOverlapRule: Rule = {
           if (!overlap || overlap.width <= tol || overlap.height <= tol) continue;
           const aInteractive = !!a.ax?.role && INTERACTIVE_ROLES.has(a.ax.role);
           const bInteractive = !!b.ax?.role && INTERACTIVE_ROLES.has(b.ax.role);
+          // Non-interactive overlaps in the inferred tree are mostly wrappers,
+          // borders and overlays: report only substantial ones as info.
+          if (!aInteractive && !bInteractive && (overlap.width < 8 || overlap.height < 8)) continue;
           const severity: Severity = aInteractive || bInteractive ? "warning" : "info";
           out.push({
             rule: this.name,
@@ -434,6 +481,7 @@ const siblingOverlapRule: Rule = {
 
 const alignmentRule: Rule = {
   name: "near-misalignment",
+  kind: "heuristic",
   description: "Same-size siblings in a row or column should share their top/left edge exactly.",
   run(ctx) {
     const out: Finding[] = [];
@@ -444,11 +492,14 @@ const alignmentRule: Rule = {
         for (let j = i + 1; j < visible.length; j++) {
           const a = visible[i];
           const b = visible[j];
+          // Text baselines and overlapping layers (sheets, scrollbars) are not misalignment.
+          if (looksLikeText(ctx, a) || looksLikeText(ctx, b)) continue;
+          if (overlapBox(a.box, b.box)) continue;
           const yOverlap = Math.min(bottom(a.box), bottom(b.box)) - Math.max(a.box.y, b.box.y);
           const sameHeight = Math.abs(a.box.height - b.box.height) <= 1;
           if (sameHeight && yOverlap > 0.5 * Math.min(a.box.height, b.box.height)) {
             const dy = Math.abs(a.box.y - b.box.y);
-            if (dy > 0.5 && dy <= 8) {
+            if (dy > 1 && dy <= 8) {
               out.push({
                 rule: this.name,
                 severity: "warning",
@@ -464,7 +515,7 @@ const alignmentRule: Rule = {
           const sameWidth = Math.abs(a.box.width - b.box.width) <= 1;
           if (sameWidth && xOverlap > 0.5 * Math.min(a.box.width, b.box.width)) {
             const dx = Math.abs(a.box.x - b.box.x);
-            if (dx > 0.5 && dx <= 8) {
+            if (dx > 1 && dx <= 8) {
               out.push({
                 rule: this.name,
                 severity: "warning",
@@ -485,17 +536,18 @@ const alignmentRule: Rule = {
 
 const typeScaleRule: Rule = {
   name: "type-scale",
+  kind: "heuristic",
   description: "Distinct font sizes should sit on the configured type scale.",
   run(ctx) {
     const out: Finding[] = [];
     const allowed = ctx.config.fontSizes;
-    const sizes = new Map<number, { count: number; sample: string; nodeId: number }>();
+    const sizes = new Map<number, { count: number; sample: string; nodeId: number; selector?: string | null }>();
     for (const node of ctx.snap.nodes) {
       if (!node.text || isHidden(node)) continue;
       const size = round(node.text.fontSize, 1);
       const entry = sizes.get(size);
       if (entry) entry.count++;
-      else sizes.set(size, { count: 1, sample: snippet(node.ax?.name ?? ""), nodeId: node.id });
+      else sizes.set(size, { count: 1, sample: snippet(node.ax?.name ?? ""), nodeId: node.id, selector: node.selector });
     }
     const sorted = [...sizes.keys()].sort((a, b) => a - b);
     for (const size of sorted) {
@@ -507,7 +559,7 @@ const typeScaleRule: Rule = {
         severity: "warning",
         message: `font size ${size}pt is off the type scale (${entry.count} text${entry.count === 1 ? "" : "s"}, e.g. "${entry.sample}")`,
         nodeIds: [entry.nodeId],
-        selector: `view:${entry.nodeId}`,
+        selector: entry.selector ?? `view:${entry.nodeId}`,
         detail: { fontSize: size, count: entry.count, sample: entry.sample, allowed },
       });
     }
@@ -554,6 +606,7 @@ function resolveBackground(node: NodeSnapshot, byId: Map<number, NodeSnapshot>):
 
 const contrastRule: Rule = {
   name: "contrast",
+  kind: "reliable",
   description: "WCAG contrast of resolved text colors against the composited background chain.",
   run(ctx) {
     const out: Finding[] = [];
@@ -633,6 +686,7 @@ const contrastRule: Rule = {
 
 const tokenContrastRule: Rule = {
   name: "token-contrast",
+  kind: "reliable",
   description: "Theme token pairs (from resolved tokens supplied by the runner) should meet WCAG contrast in light and dark.",
   run(ctx) {
     const out: Finding[] = [];
@@ -729,11 +783,21 @@ export function lint(snap: Snapshot, config: UicheckConfig = {}): Report {
     rulesSkipped,
   };
 
+  if (snap.source === "layoutTree") {
+    notes.push(
+      "tree data comes from app.layoutTree(): exact parent links, view types, testIDs, frames, hidden and clipped flags.",
+      "app.layoutTree() carries no styles: viewStyle/spanStyle/accessibility are read only for nodes with a testID (id:<testID>).",
+    );
+  } else {
+    notes.push(
+      "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+      "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+    );
+  }
   notes.push(
-    "parent links are inferred from box containment in the JS collection path; use the Rust harness for exact parent/kind data.",
     "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
     "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
-    "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+    "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default.",
   );
 
   return {
@@ -743,6 +807,8 @@ export function lint(snap: Snapshot, config: UicheckConfig = {}): Report {
     platform: snap.platform,
     colorScheme: snap.colorScheme,
     viewport: snap.viewport,
+    screen: snap.screen ?? undefined,
+    source: snap.source,
     capturedAt: snap.capturedAt,
     summary,
     findings,

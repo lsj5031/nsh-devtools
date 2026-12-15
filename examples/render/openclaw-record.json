@@ -9,7 +9,7 @@
     { "press": "label:Open Packaging" },
     { "waitFor": "text:Desktop build" },
     { "hold": 700 },
-    { "type": { "selector": "label:Message OpenClaw", "text": "Hello from the nsh-devtools spike." } },
+    { "type": { "selector": "label:Message OpenClaw", "text": "Hello from nsh-devtools." } },
     { "hold": 900 },
     { "press": "label:Settings" },
     { "hold": 900 },

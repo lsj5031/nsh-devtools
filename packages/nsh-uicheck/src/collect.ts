@@ -1,17 +1,20 @@
-// Collects a snapshot of the view tree using only the public `nsh/test` App
-// API: layout(), viewStyle(), accessibility() and spanStyle().
+// Collects a Snapshot of the screen. Sources are swappable:
 //
-// There is no "dump the tree" call in the public JS API (nsh 0.9.0), but the
-// selector `view:<id>` names a view by its node id, so scanning ids 1..N
-// enumerates every view on screen. Parent links are inferred from geometry:
-// the smallest (or, for equal boxes, nearest earlier-id) box that contains a
-// view is taken as its parent. A Rust harness using nsh-testing's
-// Screen::layout_nodes() gets exact parents and kinds instead.
+// - `layoutTree`: upstream `app.layoutTree()` when the installed nsh has it
+//   (nsh PR #6164). Gives exact parent links, view types, testIDs, frames,
+//   hidden and clipped flags. Styles are read where a selector exists
+//   (`id:<testID>`).
+// - `viewScan`: fallback for nsh versions without `layoutTree`. The selector
+//   `view:<id>` names a view by its node id, so scanning ids 1..N enumerates
+//   every view on screen. Parents are inferred from box containment.
 
 import type { App, AccessibilityNode, SpanStyle, ViewStyle } from "nsh/test";
 
 import { inferParents } from "./infer";
-import type { AxInfo, Box, NodeSnapshot, Snapshot, TextStyle } from "./types";
+import { layoutTreeSource } from "./layout-tree";
+import type { AxInfo, Box, NodeSnapshot, Snapshot, SnapshotSource } from "./types";
+
+export type { SnapshotSource };
 
 export interface CollectOptions {
   app: string;
@@ -19,7 +22,11 @@ export interface CollectOptions {
   platform: string;
   colorScheme: string;
   viewport: { width: number; height: number };
-  /** Highest node id to probe (default 6000). */
+  /** Name of the screen in the flow script. */
+  screen?: string;
+  /** Source to use: auto picks layoutTree when available (default auto). */
+  source?: "auto" | "layoutTree" | "viewScan";
+  /** Highest node id to probe in the view scan (default 6000). */
   maxId?: number;
   /** Stop after this many consecutive ids without a view (default 150). */
   gap?: number;
@@ -48,7 +55,7 @@ function axOf(node: AccessibilityNode): AxInfo {
   };
 }
 
-function textStyleOf(style: SpanStyle): TextStyle {
+function textStyleOf(style: SpanStyle) {
   return {
     color: style.color,
     backgroundColor: style.backgroundColor ?? null,
@@ -63,7 +70,7 @@ function textStyleOf(style: SpanStyle): TextStyle {
   };
 }
 
-export async function collectSnapshot(app: App, options: CollectOptions): Promise<Snapshot> {
+async function collectViaViewScan(app: App, options: CollectOptions): Promise<Snapshot> {
   const maxId = options.maxId ?? 6000;
   const gap = options.gap ?? 150;
   const warnings: string[] = [];
@@ -108,6 +115,9 @@ export async function collectSnapshot(app: App, options: CollectOptions): Promis
     };
     nodes.push({
       id,
+      type: null,
+      testID: null,
+      selector: `view:${id}`,
       box,
       hidden: !!layout.hidden,
       clipped: !!layout.clipped,
@@ -121,8 +131,6 @@ export async function collectSnapshot(app: App, options: CollectOptions): Promis
     });
   }
 
-  const byId = new Map<number, NodeSnapshot>();
-  for (const node of nodes) byId.set(node.id, node);
   inferParents(nodes);
   const parents = new Set<number>();
   for (const node of nodes) if (node.parent !== null) parents.add(node.parent);
@@ -158,9 +166,27 @@ export async function collectSnapshot(app: App, options: CollectOptions): Promis
     platform: options.platform,
     colorScheme: options.colorScheme,
     viewport: options.viewport,
+    screen: options.screen,
+    source: "viewScan",
     nodes,
     texts,
     capturedAt: new Date().toISOString(),
     warnings,
   };
+}
+
+export const viewScanSource: SnapshotSource = {
+  name: "viewScan",
+  available: () => true,
+  collect: collectViaViewScan,
+};
+
+export async function collectSnapshot(app: App, options: CollectOptions): Promise<Snapshot> {
+  const wanted = options.source ?? "auto";
+  if (wanted === "viewScan") return viewScanSource.collect(app, options);
+  if (layoutTreeSource.available(app)) return layoutTreeSource.collect(app, options);
+  if (wanted === "layoutTree") {
+    throw new Error("app.layoutTree() is not available in this nsh version; use --source auto or --source viewScan");
+  }
+  return viewScanSource.collect(app, options);
 }

@@ -1,16 +1,13 @@
 #!/usr/bin/env node
-// nsh-uicheck CLI: stages the TS helper into <app>/.nsh-uicheck, runs it with
-// `nsh test`, prints findings and exits non-zero on errors.
+// Lint subcommand: stages the rule engine and collectors into
+// <app>/.nsh-devtools/lint, runs them inside `nsh test`, prints findings and
+// exits non-zero on errors.
 //
-// Usage:
-//   node uicheck.mjs <app-dir> [--entry tests/ChatFixture.tsx] [--size 1040x720]
-//     [--scheme dark|light|both] [--target windows|web] [--platform windows]
-//     [--wait-for <selector>] [--press <selector>]... [--config <json>]
-//     [--json <file>] [--markdown <file>] [--max <n>] [--verbose]
-//     [--fail-on-warnings] [--keep]
+// Run through the unified CLI:
+//   nsh-devtools lint <app-dir> [--flow <flow.json>] [options]
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, copyFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,91 +17,91 @@ const srcDir = path.join(pkgRoot, "src");
 const MARKER = "@@UICHECK_REPORT@@";
 
 function usage(code = 0) {
-  console.log(`nsh-uicheck: layout/style linter for nsh apps (spike)
+  console.log(`nsh-devtools lint: UI linter for nsh apps
 
-  node uicheck.mjs <app-dir> [options]
+  nsh-devtools lint <app-dir> [options]
 
-  --entry <rel>         entry TSX opened by `+"`open()`"+` (default App.tsx)
-  --size <WxH>          viewport size (default 1040x720)
-  --scheme <s>          dark | light | both (default dark)
-  --target <t>          windows | web (run on a real nsh host); omit for headless
-  --platform <p>        platform the headless app believes it runs on (default windows)
-  --wait-for <sel>      wait for this selector before linting
-  --press <sel>         press this selector before linting (repeatable)
-  --config <file>       JSON file with UicheckConfig overrides
-  --tokens <file>       theme.json to read token colors from (default <app>/theme.json if present)
-  --snapshot <file>     write the collected snapshot(s) as JSON
-  --json <file>         write the full JSON report(s)
-  --markdown <file>     write a markdown report
-  --max <n>             max findings printed per report (default 80)
-  --verbose             print notes
-  --fail-on-warnings    exit non-zero on warnings too
-  --keep                keep <app>/.nsh-uicheck
+  Flow mode:
+    --flow <file>         JSON flow script: entry, waitFor, sizes, schemes, screens
+    --entry <rel>         entry TSX opened by open() (default App.tsx)
+    --size <WxH>          viewport size; repeatable (default 1040x720)
+    --scheme <s>          dark | light | both (default dark)
+    --wait-for <sel>      wait for this selector after opening
+    --press <sel>         press this selector before the screen is linted (simple mode, repeatable)
+
+  Other options:
+    --target <t>          windows | web (run on a real nsh host); omit for headless
+    --platform <p>        platform the headless app believes it runs on (default windows)
+    --source <s>          auto | layoutTree | viewScan (default auto: layoutTree when nsh has it)
+    --settle <ms>         wait after steps before collecting a snapshot (default 200)
+    --config <file>       JSON file with UicheckConfig overrides
+    --tokens <file>       theme.json for token colors (default <app>/theme.json if present)
+    --snapshot <file>     write the collected snapshot(s) as JSON
+    --json <file>         write the full JSON report(s)
+    --markdown <file>     write a markdown report
+    --max <n>             max findings printed per report (default 80)
+    --verbose             print notes
+    --fail-on-warnings    exit non-zero on warnings too
+    --keep                keep <app>/.nsh-devtools
 `);
   process.exit(code);
 }
 
-const argv = process.argv.slice(2);
-if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) usage(argv.length === 0 ? 2 : 0);
+function fail(message, code = 2) {
+  console.error(message);
+  return code;
+}
 
-let appDir = null;
-const opts = { entry: "App.tsx", size: "1040x720", scheme: "dark", target: null, platform: "windows", waitFor: null, presses: [], config: null, tokens: undefined, json: null, markdown: null, max: 80, verbose: false, failOnWarnings: false, keep: false };
-for (let i = 0; i < argv.length; i++) {
-  const arg = argv[i];
-  const next = () => {
-    const v = argv[++i];
-    if (v === undefined) {
-      console.error(`missing value for ${arg}`);
-      process.exit(2);
+function fmtText(report, opts) {
+  const lines = [];
+  const s = report.summary;
+  const screen = report.screen ? `  [${report.screen}]` : "";
+  lines.push(`nsh-devtools lint  ${report.app}  ${report.viewport.width}x${report.viewport.height}  ${report.colorScheme}  (${report.platform})${screen}`);
+  lines.push(`${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info  |  ${s.nodes} views  |  ${s.rulesRun} rules  |  source ${report.source}`);
+  const shown = report.findings.slice(0, opts.max);
+  let lastRule = "";
+  for (const f of shown) {
+    if (f.rule !== lastRule) {
+      lines.push("");
+      lastRule = f.rule;
     }
-    return v;
-  };
-  if (arg === "--entry") opts.entry = next();
-  else if (arg === "--size") opts.size = next();
-  else if (arg === "--scheme") opts.scheme = next();
-  else if (arg === "--target") opts.target = next();
-  else if (arg === "--platform") opts.platform = next();
-  else if (arg === "--wait-for") opts.waitFor = next();
-  else if (arg === "--press") opts.presses.push(next());
-  else if (arg === "--config") opts.config = next();
-  else if (arg === "--tokens") opts.tokens = next();
-  else if (arg === "--snapshot") opts.snapshot = next();
-  else if (arg === "--json") opts.json = next();
-  else if (arg === "--markdown") opts.markdown = next();
-  else if (arg === "--max") opts.max = parseInt(next(), 10);
-  else if (arg === "--verbose") opts.verbose = true;
-  else if (arg === "--fail-on-warnings") opts.failOnWarnings = true;
-  else if (arg === "--keep") opts.keep = true;
-  else if (arg.startsWith("--")) {
-    console.error(`unknown option ${arg}`);
-    process.exit(2);
-  } else if (!appDir) appDir = arg;
-  else {
-    console.error(`unexpected argument ${arg}`);
-    process.exit(2);
+    lines.push(`  ${f.severity.toUpperCase().padEnd(7)} ${f.rule}: ${f.message}${f.selector ? ` [${f.selector}]` : ""}`);
   }
-}
-if (!appDir) usage(2);
-appDir = path.resolve(appDir);
-if (!existsSync(path.join(appDir, "nsh.json"))) {
-  console.error(`not an nsh app (no nsh.json): ${appDir}`);
-  process.exit(2);
-}
-
-const m = opts.size.match(/^(\d+)x(\d+)$/);
-if (!m) {
-  console.error(`bad --size ${opts.size} (want WxH)`);
-  process.exit(2);
-}
-const width = parseInt(m[1], 10);
-const height = parseInt(m[2], 10);
-const schemes = opts.scheme === "both" ? ["light", "dark"] : [opts.scheme];
-if (schemes.some((s) => s !== "light" && s !== "dark")) {
-  console.error(`bad --scheme ${opts.scheme}`);
-  process.exit(2);
+  if (report.findings.length > shown.length) {
+    lines.push("");
+    lines.push(`  ... ${report.findings.length - shown.length} more finding(s) (raise --max or use --json)`);
+  }
+  if (opts.verbose && report.notes?.length) {
+    lines.push("");
+    lines.push("Notes:");
+    for (const note of report.notes) lines.push(`  - ${note}`);
+  }
+  return lines.join("\n");
 }
 
-// --- theme tokens -----------------------------------------------------------
+function fmtMarkdown(report) {
+  const s = report.summary;
+  const title = report.screen ? `${report.app} / ${report.screen}` : report.app;
+  const lines = [
+    `## nsh-devtools lint: ${title}`,
+    "",
+    `- Screen: ${report.viewport.width}x${report.viewport.height}, ${report.colorScheme}, ${report.platform}${report.screen ? `, screen ${report.screen}` : ""}`,
+    `- Source: ${report.source}`,
+    `- Result: ${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info, ${s.nodes} views, ${s.rulesRun} rules`,
+    "",
+    "| Severity | Rule | Message | Selector |",
+    "|---|---|---|---|",
+  ];
+  for (const f of report.findings) lines.push(`| ${f.severity} | ${f.rule} | ${String(f.message).replace(/\|/g, "\\|")} | ${f.selector ?? ""} |`);
+  lines.push("");
+  if (report.notes?.length) {
+    lines.push("### Notes", "");
+    for (const note of report.notes) lines.push(`- ${note}`);
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
 function resolveThemeTokens(file) {
   if (!file || !existsSync(file)) return undefined;
   const raw = JSON.parse(readFileSync(file, "utf8"));
@@ -129,149 +126,291 @@ function resolveThemeTokens(file) {
   return out;
 }
 
-const themeFile = opts.tokens === undefined ? path.join(appDir, "theme.json") : opts.tokens;
-const tokens = resolveThemeTokens(themeFile);
-const extraConfig = opts.config ? JSON.parse(readFileSync(path.resolve(opts.config), "utf8")) : {};
-const config = { ...extraConfig };
-if (tokens && !config.tokens) config.tokens = tokens;
-
-// --- stage helper inside the app --------------------------------------------
-const stageDir = path.join(appDir, ".nsh-uicheck");
-rmSync(stageDir, { recursive: true, force: true });
-mkdirSync(path.join(stageDir, "src"), { recursive: true });
-for (const file of readdirSync(srcDir)) {
-  if (file.endsWith(".ts")) copyFileSync(path.join(srcDir, file), path.join(stageDir, "src", file));
+function parseSize(text) {
+  const m = String(text).match(/^(\d+)x(\d+)$/);
+  if (!m) return null;
+  return { width: parseInt(m[1], 10), height: parseInt(m[2], 10) };
 }
 
-function relEntry() {
-  const abs = path.resolve(appDir, opts.entry);
-  return path.relative(stageDir, abs).replace(/\\/g, "/");
-}
+export async function runLint(argv, meta = {}) {
+  const binName = meta.binName ?? "nsh-devtools lint";
+  const help = argv.includes("--help") || argv.includes("-h");
+  if (help) {
+    usage(0);
+  }
+  if (argv.length === 0) {
+    console.error(`${binName}: missing app directory (use --help for usage)`);
+    return 2;
+  }
 
-writeFileSync(
-  path.join(stageDir, "generated.ts"),
-  `// Generated by nsh-uicheck.
+  let appDir = null;
+  const cli = {
+    flow: null,
+    entry: null,
+    sizes: [],
+    scheme: null,
+    target: null,
+    platform: "windows",
+    waitFor: null,
+    presses: [],
+    config: null,
+    tokens: undefined,
+    snapshot: null,
+    json: null,
+    markdown: null,
+    max: 80,
+    verbose: false,
+    failOnWarnings: false,
+    keep: false,
+    source: "auto",
+    settle: 200,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    const next = () => {
+      const v = argv[++i];
+      if (v === undefined) throw new Error(`missing value for ${arg}`);
+      return v;
+    };
+    try {
+      if (arg === "--flow") cli.flow = next();
+      else if (arg === "--entry") cli.entry = next();
+      else if (arg === "--size") cli.sizes.push(next());
+      else if (arg === "--scheme") cli.scheme = next();
+      else if (arg === "--target") cli.target = next();
+      else if (arg === "--platform") cli.platform = next();
+      else if (arg === "--wait-for") cli.waitFor = next();
+      else if (arg === "--press") cli.presses.push(next());
+      else if (arg === "--config") cli.config = next();
+      else if (arg === "--tokens") cli.tokens = next();
+      else if (arg === "--source") cli.source = next();
+      else if (arg === "--settle") cli.settle = parseInt(next(), 10);
+      else if (arg === "--snapshot") cli.snapshot = next();
+      else if (arg === "--json") cli.json = next();
+      else if (arg === "--markdown") cli.markdown = next();
+      else if (arg === "--max") cli.max = parseInt(next(), 10);
+      else if (arg === "--verbose") cli.verbose = true;
+      else if (arg === "--fail-on-warnings") cli.failOnWarnings = true;
+      else if (arg === "--keep") cli.keep = true;
+      else if (arg.startsWith("--")) return fail(`${binName}: unknown option ${arg}`);
+      else if (!appDir) appDir = arg;
+      else return fail(`${binName}: unexpected argument ${arg}`);
+    } catch (error) {
+      return fail(`${binName}: ${String(error.message ?? error)}`);
+    }
+  }
+  if (!appDir) return fail(`${binName}: missing app directory`);
+  appDir = path.resolve(appDir);
+  if (!existsSync(path.join(appDir, "nsh.json"))) return fail(`${binName}: not an nsh app (no nsh.json): ${appDir}`);
+
+  let flow = {};
+  if (cli.flow) {
+    const flowPath = path.resolve(cli.flow);
+    if (!existsSync(flowPath)) return fail(`${binName}: flow script not found: ${flowPath}`);
+    try {
+      flow = JSON.parse(readFileSync(flowPath, "utf8"));
+    } catch (error) {
+      return fail(`${binName}: bad flow script ${flowPath}: ${String(error.message ?? error)}`);
+    }
+  }
+
+  const entry = cli.entry ?? flow.entry ?? "App.tsx";
+  if (!existsSync(path.join(appDir, entry))) return fail(`${binName}: entry not found: ${entry}`);
+
+  let sizes;
+  if (cli.sizes.length) {
+    sizes = cli.sizes.map(parseSize);
+    if (sizes.some((s) => !s)) return fail(`${binName}: bad --size (want WxH)`);
+  } else if (Array.isArray(flow.sizes) && flow.sizes.length) {
+    sizes = flow.sizes.map((item) => (Array.isArray(item) ? parseSize(`${item[0]}x${item[1]}`) : typeof item === "string" ? parseSize(item) : parseSize(`${item?.width}x${item?.height}`)));
+    if (sizes.some((s) => !s)) return fail(`${binName}: bad flow sizes (want [[W,H], ...])`);
+  } else {
+    sizes = [{ width: 1040, height: 720 }];
+  }
+
+  let schemes;
+  if (cli.scheme !== null) schemes = cli.scheme === "both" ? ["light", "dark"] : [cli.scheme];
+  else if (Array.isArray(flow.schemes) && flow.schemes.length) schemes = [...flow.schemes];
+  else if (typeof flow.scheme === "string") schemes = flow.scheme === "both" ? ["light", "dark"] : [flow.scheme];
+  else schemes = ["dark"];
+  if (schemes.some((s) => s !== "light" && s !== "dark")) return fail(`${binName}: bad scheme (want dark, light or both)`);
+
+  if (cli.source !== "auto" && cli.source !== "layoutTree" && cli.source !== "viewScan") return fail(`${binName}: bad --source ${cli.source} (want auto, layoutTree or viewScan)`);
+  if (!Number.isFinite(cli.settle) || cli.settle < 0) return fail(`${binName}: bad --settle ${cli.settle}`);
+
+  let screens;
+  if (Array.isArray(flow.screens) && flow.screens.length) {
+    if (cli.presses.length) return fail(`${binName}: --press cannot be combined with a flow script that defines screens; put presses in screen steps`);
+    try {
+      screens = flow.screens.map((screen, index) => {
+        if (!screen || typeof screen !== "object") throw new Error(`screen ${index + 1} is not an object`);
+        if (screen.steps !== undefined && !Array.isArray(screen.steps)) throw new Error(`screen ${screen.name ?? index + 1}: steps must be an array`);
+        return {
+          name: String(screen.name ?? `screen-${index + 1}`),
+          steps: screen.steps ?? [],
+          settleMs: typeof screen.settleMs === "number" ? screen.settleMs : undefined,
+        };
+      });
+    } catch (error) {
+      return fail(`${binName}: bad flow script: ${String(error.message ?? error)}`);
+    }
+  } else if (Array.isArray(flow.steps)) {
+    screens = [{ name: flow.name ?? undefined, steps: flow.steps, settleMs: typeof flow.settleMs === "number" ? flow.settleMs : undefined }];
+  } else {
+    screens = [{ name: undefined, steps: cli.presses.map((press) => ({ press })), settleMs: undefined }];
+  }
+
+  const waitFor = cli.waitFor ?? flow.waitFor ?? null;
+
+  let extraConfig = {};
+  const configSources = [];
+  if (flow.config && typeof flow.config === "object") configSources.push(flow.config);
+  if (cli.config) {
+    try {
+      configSources.push(JSON.parse(readFileSync(path.resolve(cli.config), "utf8")));
+    } catch (error) {
+      return fail(`${binName}: bad --config ${cli.config}: ${String(error.message ?? error)}`);
+    }
+  }
+  for (const source of configSources) extraConfig = { ...extraConfig, ...source };
+  const themeFile = cli.tokens === undefined ? path.join(appDir, "theme.json") : cli.tokens;
+  const tokens = resolveThemeTokens(themeFile);
+  const config = { ...extraConfig };
+  if (tokens && !config.tokens) config.tokens = tokens;
+
+  const cases = [];
+  for (const scheme of schemes) {
+    for (const size of sizes) {
+      cases.push({
+        width: size.width,
+        height: size.height,
+        colorScheme: scheme,
+        waitFor,
+        screens,
+      });
+    }
+  }
+
+  // --- stage helper inside the app -----------------------------------------
+  const rootStage = path.join(appDir, ".nsh-devtools");
+  const stageDir = path.join(rootStage, "lint");
+  rmSync(stageDir, { recursive: true, force: true });
+  mkdirSync(path.join(stageDir, "src"), { recursive: true });
+  for (const file of readdirSync(srcDir)) {
+    if (file.endsWith(".ts")) copyFileSync(path.join(srcDir, file), path.join(stageDir, "src", file));
+  }
+
+  function relEntry() {
+    return path.relative(stageDir, path.resolve(appDir, entry)).replace(/\\/g, "/");
+  }
+
+  writeFileSync(
+    path.join(stageDir, "generated.ts"),
+    `// Generated by nsh-devtools lint.
 export const APP = ${JSON.stringify(path.basename(appDir))};
 export const ENTRY = ${JSON.stringify(relEntry())};
-export const PLATFORM = ${JSON.stringify(opts.platform)};
-export const TARGET = ${JSON.stringify(opts.target)};
-export const WAIT_FOR = ${JSON.stringify(opts.waitFor)};
-export const PRESSES: string[] = ${JSON.stringify(opts.presses)};
+export const PLATFORM = ${JSON.stringify(cli.platform)};
+export const TARGET = ${JSON.stringify(cli.target)};
+export const SOURCE = ${JSON.stringify(cli.source)};
+export const SETTLE_MS = ${JSON.stringify(cli.settle)};
 export const CONFIG: any = ${JSON.stringify(config)};
-export const WANT_SNAPSHOT = ${JSON.stringify(!!opts.snapshot)};
-export const CASES = ${JSON.stringify(schemes.map((scheme) => ({ scheme, width, height })))};
+export const WANT_SNAPSHOT = ${JSON.stringify(!!cli.snapshot)};
+export const CASES: any = ${JSON.stringify(cases)};
 `,
-);
+  );
 
-writeFileSync(
-  path.join(stageDir, "run.test.tsx"),
-  `// Generated by nsh-uicheck: runs inside \`nsh test\`.
+  writeFileSync(
+    path.join(stageDir, "run.test.tsx"),
+    `// Generated by nsh-devtools lint: runs inside \`nsh test\`.
 import { test, open } from "nsh/test";
-import { collectSnapshot, lint } from "./src/index";
-import { APP, ENTRY, PLATFORM, TARGET, WAIT_FOR, PRESSES, CONFIG, CASES, WANT_SNAPSHOT } from "./generated";
+import { collectSnapshot, lint, runSteps } from "./src/index";
+import { APP, ENTRY, PLATFORM, TARGET, SOURCE, SETTLE_MS, CONFIG, CASES, WANT_SNAPSHOT } from "./generated";
 
-test("uicheck snapshot", async () => {
+test("lint", async () => {
   const reports: any[] = [];
   const snapshots: any[] = [];
   for (const c of CASES) {
     const app = TARGET
       ? await open(ENTRY)
-      : await open(ENTRY, { platform: PLATFORM as any, width: c.width, height: c.height, colorScheme: c.scheme as any });
-    if (WAIT_FOR) await app.waitFor(WAIT_FOR, { timeout: 60_000 });
-    if (TARGET) {
-      await app.setViewport(c.width, c.height);
-      await app.setColorScheme(c.scheme as any);
+      : await open(ENTRY, { platform: PLATFORM as any, width: c.width, height: c.height, colorScheme: c.colorScheme as any });
+    try {
+      if (c.waitFor) await app.waitFor(c.waitFor, { timeout: 120_000 });
+      if (TARGET) {
+        await app.setViewport(c.width, c.height);
+        await app.setColorScheme(c.colorScheme as any);
+      }
+      for (const screen of c.screens) {
+        await runSteps(app, screen.steps);
+        await app.wait(screen.settleMs ?? SETTLE_MS);
+        const snap = await collectSnapshot(app, {
+          app: APP,
+          entry: ENTRY,
+          platform: PLATFORM,
+          colorScheme: c.colorScheme,
+          viewport: { width: c.width, height: c.height },
+          screen: screen.name ?? undefined,
+          source: SOURCE as any,
+        });
+        snapshots.push(snap);
+        reports.push(lint(snap, CONFIG));
+      }
+    } finally {
+      try { app.dispose(); } catch {}
     }
-    for (const selector of PRESSES) await app.press(selector);
-    await app.wait(250);
-    const snap = await collectSnapshot(app, {
-      app: APP,
-      entry: ENTRY,
-      platform: PLATFORM,
-      colorScheme: c.scheme,
-      viewport: { width: c.width, height: c.height },
-    });
-    snapshots.push(snap);
-    reports.push(lint(snap, CONFIG));
   }
   const ascii = (value: unknown) => Array.from(JSON.stringify(value)).map((ch) => ch.charCodeAt(0) > 127 ? String.fromCharCode(92) + "u" + ch.charCodeAt(0).toString(16).padStart(4, "0") : ch).join("");
   console.log("${MARKER}" + ascii({ reports, snapshots: WANT_SNAPSHOT ? snapshots : undefined }));
-}, 600_000);
+}, 1_200_000);
 `,
-);
+  );
 
-// --- run nsh test ------------------------------------------------------------
-const args = ["test", ".nsh-uicheck/run.test.tsx"];
-if (opts.target) args.push("--target", opts.target);
-const result = spawnSync("nsh", args, { cwd: appDir, encoding: "utf8", shell: process.platform === "win32", maxBuffer: 64 * 1024 * 1024 });
-const combined = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
-const markerLine = combined.split(/\r?\n/).find((line) => line.includes(MARKER));
+  // --- run nsh test ---------------------------------------------------------
+  const args = ["test", ".nsh-devtools/lint/run.test.tsx"];
+  if (cli.target) args.push("--target", cli.target);
+  const result = spawnSync("nsh", args, { cwd: appDir, encoding: "utf8", shell: process.platform === "win32", maxBuffer: 64 * 1024 * 1024 });
+  const combined = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+  const markerLine = combined.split(/\r?\n/).find((line) => line.includes(MARKER));
 
-if (!opts.keep) rmSync(stageDir, { recursive: true, force: true });
-
-if (!markerLine) {
-  console.error("nsh-uicheck: no report from nsh test. Output follows:");
-  console.error(combined.trim());
-  if (result.error) console.error(String(result.error));
-  process.exit(result.status && result.status !== 0 ? result.status : 1);
-}
-
-const payload = JSON.parse(markerLine.slice(markerLine.indexOf(MARKER) + MARKER.length));
-const reports = payload.reports;
-// Formatting is duplicated here in plain JS (report.ts exports the same helpers for TS callers).
-function textReport(r) {
-  const lines = [];
-  const s = r.summary;
-  lines.push(`nsh-uicheck  ${r.app}  ${r.viewport.width}x${r.viewport.height}  ${r.colorScheme}  (${r.platform})`);
-  lines.push(`${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info  |  ${s.nodes} views  |  ${s.rulesRun} rules`);
-  const shown = r.findings.slice(0, opts.max);
-  let lastRule = "";
-  for (const f of shown) {
-    if (f.rule !== lastRule) {
-      lines.push("");
-      lastRule = f.rule;
-    }
-    lines.push(`  ${f.severity.toUpperCase().padEnd(7)} ${f.rule}: ${f.message}${f.selector ? ` [${f.selector}]` : ""}`);
+  if (!cli.keep) {
+    rmSync(stageDir, { recursive: true, force: true });
+    try {
+      if (existsSync(rootStage) && readdirSync(rootStage).length === 0) rmSync(rootStage, { recursive: true, force: true });
+    } catch {}
   }
-  if (r.findings.length > shown.length) {
-    lines.push("");
-    lines.push(`  ... ${r.findings.length - shown.length} more finding(s) (raise --max or use --json)`);
+
+  if (!markerLine) {
+    console.error(`${binName}: no report from nsh test. Output follows:`);
+    console.error(combined.trim());
+    if (result.error) console.error(String(result.error));
+    return result.status && result.status !== 0 ? result.status : 1;
   }
-  if (opts.verbose && r.notes?.length) {
-    lines.push("");
-    lines.push("Notes:");
-    for (const note of r.notes) lines.push(`  - ${note}`);
+
+  const payload = JSON.parse(markerLine.slice(markerLine.indexOf(MARKER) + MARKER.length));
+  const reports = payload.reports;
+  for (const report of reports) {
+    console.log(fmtText(report, cli));
+    console.log("");
   }
-  return lines.join("\n");
-}
-function markdownReport(r) {
-  const s = r.summary;
-  const lines = [`# nsh-uicheck: ${r.app}`, "", `- Screen: ${r.viewport.width}x${r.viewport.height}, ${r.colorScheme}, ${r.platform}`, `- Result: ${s.errors} error(s), ${s.warnings} warning(s), ${s.infos} info, ${s.nodes} views, ${s.rulesRun} rules`, "", "| Severity | Rule | Message | Selector |", "|---|---|---|---|"];
-  for (const f of r.findings) lines.push(`| ${f.severity} | ${f.rule} | ${String(f.message).replace(/\|/g, "\\|")} | ${f.selector ?? ""} |`);
-  lines.push("");
-  if (r.notes?.length) {
-    lines.push("## Notes", "");
-    for (const note of r.notes) lines.push(`- ${note}`);
+  const errors = reports.reduce((n, r) => n + r.summary.errors, 0);
+  const warnings = reports.reduce((n, r) => n + r.summary.warnings, 0);
+  const infos = reports.reduce((n, r) => n + r.summary.infos, 0);
+  console.log(`total: ${reports.length} snapshot(s), ${errors} error(s), ${warnings} warning(s), ${infos} info`);
+  if (cli.snapshot) {
+    writeFileSync(path.resolve(cli.snapshot), JSON.stringify(payload.snapshots, null, 2));
+    console.log(`Snapshot: ${path.resolve(cli.snapshot)}`);
   }
-  return lines.join("\n");
+  if (cli.json) {
+    writeFileSync(path.resolve(cli.json), JSON.stringify({ reports, total: { snapshots: reports.length, errors, warnings, infos } }, null, 2));
+    console.log(`JSON report: ${path.resolve(cli.json)}`);
+  }
+  if (cli.markdown) {
+    writeFileSync(path.resolve(cli.markdown), reports.map(fmtMarkdown).join("\n"));
+    console.log(`Markdown report: ${path.resolve(cli.markdown)}`);
+  }
+  return errors > 0 || (cli.failOnWarnings && warnings > 0) ? 1 : 0;
 }
 
-for (const r of reports) {
-  console.log(textReport(r));
-  console.log("");
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  runLint(process.argv.slice(2)).then((code) => process.exit(code));
 }
-if (opts.snapshot) {
-  writeFileSync(path.resolve(opts.snapshot), JSON.stringify(payload.snapshots, null, 2));
-  console.log(`Snapshot: ${path.resolve(opts.snapshot)}`);
-}
-if (opts.json) {
-  writeFileSync(path.resolve(opts.json), JSON.stringify({ reports }, null, 2));
-  console.log(`JSON report: ${path.resolve(opts.json)}`);
-}
-if (opts.markdown) {
-  writeFileSync(path.resolve(opts.markdown), reports.map(markdownReport).join("\n\n"));
-  console.log(`Markdown report: ${path.resolve(opts.markdown)}`);
-}
-const errors = reports.reduce((n, r) => n + r.summary.errors, 0);
-const warnings = reports.reduce((n, r) => n + r.summary.warnings, 0);
-process.exit(errors > 0 || (opts.failOnWarnings && warnings > 0) ? 1 : 0);

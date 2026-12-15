@@ -1,0 +1,1638 @@
+{
+  "reports": [
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screen": "console",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:08.312Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 1,
+        "infos": 0,
+        "nodes": 140,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 864,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 12 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screen": "packaging",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:08.615Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 0,
+        "nodes": 214,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 864,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (1 text, e.g. \"Desktop build\")",
+          "nodeIds": [
+            57
+          ],
+          "selector": "view:57",
+          "detail": {
+            "fontSize": 17,
+            "count": 1,
+            "sample": "Desktop build",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 12 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screen": "settings",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:09.287Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 6,
+        "infos": 2,
+        "nodes": 257,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 864,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Show thinking\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            882
+          ],
+          "selector": "label:Show thinking",
+          "bounds": {
+            "x": 1373,
+            "y": 67,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Show thinking"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Start hidden in tray\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            908
+          ],
+          "selector": "label:Start hidden in tray",
+          "bounds": {
+            "x": 1373,
+            "y": 340,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Start hidden in tray"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Remote commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            918
+          ],
+          "selector": "label:Remote commands",
+          "bounds": {
+            "x": 1373,
+            "y": 186,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Remote commands"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Run shell commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            934
+          ],
+          "selector": "label:Run shell commands",
+          "bounds": {
+            "x": 1373,
+            "y": 296,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Run shell commands"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (2 texts, e.g. \"Desktop build\")",
+          "nodeIds": [
+            57
+          ],
+          "selector": "view:57",
+          "detail": {
+            "fontSize": 17,
+            "count": 2,
+            "sample": "Desktop build",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"OpenClaw Shell Connected\" and \"Settings\" overlap by 130x24pt",
+          "nodeIds": [
+            82,
+            844
+          ],
+          "selector": "view:844",
+          "bounds": {
+            "x": 1101,
+            "y": 17,
+            "width": 130,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 130,
+              "height": 24
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings view:118 and \"Settings\" overlap by 180x24pt",
+          "nodeIds": [
+            118,
+            844
+          ],
+          "selector": "view:844",
+          "bounds": {
+            "x": 1239,
+            "y": 17,
+            "width": 180,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 180,
+              "height": 24
+            },
+            "interactive": false
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 19 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1040,
+        "height": 720
+      },
+      "screen": "console",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:09.931Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 1,
+        "infos": 0,
+        "nodes": 140,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 684,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 12 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1040,
+        "height": 720
+      },
+      "screen": "packaging",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:10.230Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 0,
+        "nodes": 214,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 684,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (1 text, e.g. \"Desktop build\")",
+          "nodeIds": [
+            57
+          ],
+          "selector": "view:57",
+          "detail": {
+            "fontSize": 17,
+            "count": 1,
+            "sample": "Desktop build",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 12 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 1040,
+        "height": 720
+      },
+      "screen": "settings",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:10.899Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 6,
+        "infos": 2,
+        "nodes": 257,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 284,
+            "y": 684,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Show thinking\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            882
+          ],
+          "selector": "label:Show thinking",
+          "bounds": {
+            "x": 973,
+            "y": 67,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Show thinking"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Start hidden in tray\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            908
+          ],
+          "selector": "label:Start hidden in tray",
+          "bounds": {
+            "x": 973,
+            "y": 340,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Start hidden in tray"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Remote commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            918
+          ],
+          "selector": "label:Remote commands",
+          "bounds": {
+            "x": 973,
+            "y": 186,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Remote commands"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Run shell commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            934
+          ],
+          "selector": "label:Run shell commands",
+          "bounds": {
+            "x": 973,
+            "y": 296,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Run shell commands"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (2 texts, e.g. \"Desktop build\")",
+          "nodeIds": [
+            57
+          ],
+          "selector": "view:57",
+          "detail": {
+            "fontSize": 17,
+            "count": 2,
+            "sample": "Desktop build",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"OpenClaw Shell Connected\" and \"Settings\" overlap by 130x24pt",
+          "nodeIds": [
+            82,
+            844
+          ],
+          "selector": "view:844",
+          "bounds": {
+            "x": 701,
+            "y": 17,
+            "width": 130,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 130,
+              "height": 24
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings view:118 and \"Settings\" overlap by 180x24pt",
+          "nodeIds": [
+            118,
+            844
+          ],
+          "selector": "view:844",
+          "bounds": {
+            "x": 839,
+            "y": 17,
+            "width": 180,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 180,
+              "height": 24
+            },
+            "interactive": false
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 18 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 760,
+        "height": 520
+      },
+      "screen": "console",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:11.531Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 1,
+        "infos": 0,
+        "nodes": 140,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 240,
+            "y": 484,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 12 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 760,
+        "height": 520
+      },
+      "screen": "packaging",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:12.113Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 12,
+        "nodes": 218,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 240,
+            "y": 484,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (1 text, e.g. \"Desktop build\")",
+          "nodeIds": [
+            57
+          ],
+          "selector": "view:57",
+          "detail": {
+            "fontSize": 17,
+            "count": 1,
+            "sample": "Desktop build",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            113
+          ],
+          "selector": "view:113",
+          "bounds": {
+            "x": 421,
+            "y": -27,
+            "width": 308,
+            "height": 22
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Today\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            680
+          ],
+          "selector": "view:680",
+          "bounds": {
+            "x": 477,
+            "y": -89,
+            "width": 31,
+            "height": 13
+          },
+          "detail": {
+            "role": null,
+            "text": "Today"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"You\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            694
+          ],
+          "selector": "view:694",
+          "bounds": {
+            "x": 657,
+            "y": -63,
+            "width": 20,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "You"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"08:50\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            698
+          ],
+          "selector": "view:698",
+          "bounds": {
+            "x": 683,
+            "y": -62,
+            "width": 31,
+            "height": 13
+          },
+          "detail": {
+            "role": null,
+            "text": "08:50"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "button \"Copy message\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            702
+          ],
+          "selector": "label:Copy message",
+          "bounds": {
+            "x": 720,
+            "y": -68,
+            "width": 24,
+            "height": 24
+          },
+          "detail": {
+            "role": "button",
+            "text": null
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            710
+          ],
+          "selector": "view:710",
+          "bounds": {
+            "x": 406,
+            "y": -38,
+            "width": 338,
+            "height": 46
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            716
+          ],
+          "selector": "view:716",
+          "bounds": {
+            "x": 421,
+            "y": -27,
+            "width": 308,
+            "height": 24
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"OpenClaw\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            734
+          ],
+          "selector": "view:734",
+          "bounds": {
+            "x": 278,
+            "y": 41,
+            "width": 53,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "OpenClaw"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"08:53\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            738
+          ],
+          "selector": "view:738",
+          "bounds": {
+            "x": 337,
+            "y": 41,
+            "width": 31,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "08:53"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "button \"Copy message\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            742
+          ],
+          "selector": "label:Copy message",
+          "bounds": {
+            "x": 720,
+            "y": 36,
+            "width": 24,
+            "height": 24
+          },
+          "detail": {
+            "role": "button",
+            "text": null
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"NEEDS ATTENTION R The release…\" and \"OpenClaw 08:53 Desktop build …\" overlap by 504x215pt",
+          "nodeIds": [
+            6,
+            718
+          ],
+          "selector": "view:718",
+          "bounds": {
+            "x": 240,
+            "y": 48,
+            "width": 504,
+            "height": 215
+          },
+          "detail": {
+            "overlap": {
+              "width": 504,
+              "height": 215
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"OpenClaw Shell Connected\" and \"OpenClaw 08:53 Desktop build …\" overlap by 504x12pt",
+          "nodeIds": [
+            78,
+            718
+          ],
+          "selector": "view:718",
+          "bounds": {
+            "x": 240,
+            "y": 36,
+            "width": 504,
+            "height": 12
+          },
+          "detail": {
+            "overlap": {
+              "width": 504,
+              "height": 12
+            },
+            "interactive": false
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 28 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    },
+    {
+      "ok": true,
+      "app": "openclaw-shell",
+      "entry": "../../tests/VisualConsoleFixture.tsx",
+      "platform": "windows",
+      "colorScheme": "dark",
+      "viewport": {
+        "width": 760,
+        "height": 520
+      },
+      "screen": "settings",
+      "source": "viewScan",
+      "capturedAt": "2026-12-15T09:28:12.799Z",
+      "summary": {
+        "errors": 0,
+        "warnings": 6,
+        "infos": 16,
+        "nodes": 261,
+        "rulesRun": 11,
+        "rulesSkipped": []
+      },
+      "findings": [
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "button \"Attach images\" is 20x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            20
+          ],
+          "selector": "label:Attach images",
+          "bounds": {
+            "x": 240,
+            "y": 484,
+            "width": 20,
+            "height": 20
+          },
+          "detail": {
+            "role": "button",
+            "width": 20,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Attach images"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Show thinking\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            886
+          ],
+          "selector": "label:Show thinking",
+          "bounds": {
+            "x": 693,
+            "y": 67,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Show thinking"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Start hidden in tray\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            912
+          ],
+          "selector": "label:Start hidden in tray",
+          "bounds": {
+            "x": 693,
+            "y": 340,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Start hidden in tray"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Remote commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            922
+          ],
+          "selector": "label:Remote commands",
+          "bounds": {
+            "x": 693,
+            "y": 186,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Remote commands"
+          }
+        },
+        {
+          "rule": "target-size",
+          "severity": "warning",
+          "message": "switch \"Run shell commands\" is 40x20 (minimum 24pt, error below 16pt)",
+          "nodeIds": [
+            938
+          ],
+          "selector": "label:Run shell commands",
+          "bounds": {
+            "x": 693,
+            "y": 296,
+            "width": 40,
+            "height": 20
+          },
+          "detail": {
+            "role": "switch",
+            "width": 40,
+            "height": 20,
+            "minTarget": 24,
+            "minTargetError": 16,
+            "name": "Run shell commands"
+          }
+        },
+        {
+          "rule": "type-scale",
+          "severity": "warning",
+          "message": "font size 17pt is off the type scale (1 text, e.g. \"Settings\")",
+          "nodeIds": [
+            854
+          ],
+          "selector": "view:854",
+          "detail": {
+            "fontSize": 17,
+            "count": 1,
+            "sample": "Settings",
+            "allowed": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              18,
+              20,
+              22,
+              24,
+              26,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            113
+          ],
+          "selector": "view:113",
+          "bounds": {
+            "x": 421,
+            "y": -27,
+            "width": 308,
+            "height": 22
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Today\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            680
+          ],
+          "selector": "view:680",
+          "bounds": {
+            "x": 477,
+            "y": -89,
+            "width": 31,
+            "height": 13
+          },
+          "detail": {
+            "role": null,
+            "text": "Today"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"You\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            694
+          ],
+          "selector": "view:694",
+          "bounds": {
+            "x": 657,
+            "y": -63,
+            "width": 20,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "You"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"08:50\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            698
+          ],
+          "selector": "view:698",
+          "bounds": {
+            "x": 683,
+            "y": -62,
+            "width": 31,
+            "height": 13
+          },
+          "detail": {
+            "role": null,
+            "text": "08:50"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "button \"Copy message\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            702
+          ],
+          "selector": "label:Copy message",
+          "bounds": {
+            "x": 720,
+            "y": -68,
+            "width": 24,
+            "height": 24
+          },
+          "detail": {
+            "role": "button",
+            "text": null
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            710
+          ],
+          "selector": "view:710",
+          "bounds": {
+            "x": 406,
+            "y": -38,
+            "width": 338,
+            "height": 46
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"Write the short note for the …\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            716
+          ],
+          "selector": "view:716",
+          "bounds": {
+            "x": 421,
+            "y": -27,
+            "width": 308,
+            "height": 24
+          },
+          "detail": {
+            "role": null,
+            "text": "Write the short note for the desktop build."
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"OpenClaw\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            734
+          ],
+          "selector": "view:734",
+          "bounds": {
+            "x": 278,
+            "y": 41,
+            "width": 53,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "OpenClaw"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "text \"08:53\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            738
+          ],
+          "selector": "view:738",
+          "bounds": {
+            "x": 337,
+            "y": 41,
+            "width": 31,
+            "height": 14
+          },
+          "detail": {
+            "role": null,
+            "text": "08:53"
+          }
+        },
+        {
+          "rule": "clipped",
+          "severity": "info",
+          "message": "button \"Copy message\" is clipped by an ancestor (scroll content also reports as clipped)",
+          "nodeIds": [
+            742
+          ],
+          "selector": "label:Copy message",
+          "bounds": {
+            "x": 720,
+            "y": 36,
+            "width": 24,
+            "height": 24
+          },
+          "detail": {
+            "role": "button",
+            "text": null
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"Keep it to the three lines.\" and view:135 overlap by 36x16pt",
+          "nodeIds": [
+            37,
+            135
+          ],
+          "selector": "view:135",
+          "bounds": {
+            "x": 693,
+            "y": 340,
+            "width": 36,
+            "height": 16
+          },
+          "detail": {
+            "overlap": {
+              "width": 36,
+              "height": 16
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"OpenClaw Shell Connected\" and \"Settings\" overlap by 130x24pt",
+          "nodeIds": [
+            82,
+            848
+          ],
+          "selector": "view:848",
+          "bounds": {
+            "x": 421,
+            "y": 17,
+            "width": 130,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 130,
+              "height": 24
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings view:118 and \"Settings\" overlap by 180x24pt",
+          "nodeIds": [
+            118,
+            848
+          ],
+          "selector": "view:848",
+          "bounds": {
+            "x": 559,
+            "y": 17,
+            "width": 180,
+            "height": 24
+          },
+          "detail": {
+            "overlap": {
+              "width": 180,
+              "height": 24
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"Settings Show thinking Connec…\" and \"OpenClaw 08:53 Desktop build …\" overlap by 344x227pt",
+          "nodeIds": [
+            123,
+            718
+          ],
+          "selector": "view:718",
+          "bounds": {
+            "x": 400,
+            "y": 36,
+            "width": 344,
+            "height": 227
+          },
+          "detail": {
+            "overlap": {
+              "width": 344,
+              "height": 227
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings view:127 and \"You 08:54\" overlap by 21x14pt",
+          "nodeIds": [
+            127,
+            768
+          ],
+          "selector": "view:768",
+          "bounds": {
+            "x": 693,
+            "y": 296,
+            "width": 21,
+            "height": 14
+          },
+          "detail": {
+            "overlap": {
+              "width": 21,
+              "height": 14
+            },
+            "interactive": false
+          }
+        },
+        {
+          "rule": "sibling-overlap",
+          "severity": "info",
+          "message": "siblings \"Desktop build The portable fo…\" and \"Connection wss://gateway.exam…\" overlap by 308x67pt",
+          "nodeIds": [
+            750,
+            888
+          ],
+          "selector": "view:888",
+          "bounds": {
+            "x": 423,
+            "y": 103,
+            "width": 308,
+            "height": 67
+          },
+          "detail": {
+            "overlap": {
+              "width": 308,
+              "height": 67
+            },
+            "interactive": false
+          }
+        }
+      ],
+      "notes": [
+        "contrast: 37 text view(s) skipped because no opaque background was found in their ancestor chain.",
+        "contrast: 1 text view(s) in disabled controls skipped (inactive controls are exempt).",
+        "app.layoutTree() is not in this nsh build; snapshots come from the view:<id> scan, with parent links inferred from box containment.",
+        "text styles are read per leaf text view via spanStyle; contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+        "clipped findings are info-only because scroll content also reports clipped=true in the JS API.",
+        "spacing, padding, overlap and alignment rules are geometric heuristics; review warnings before acting on them.",
+        "reliable rules produce errors (target-size below minTargetError, unnamed-interactive, off-window, contrast below 3:1, token-contrast below 3:1); heuristic rules warn by default."
+      ]
+    }
+  ],
+  "total": {
+    "snapshots": 9,
+    "errors": 0,
+    "warnings": 27,
+    "infos": 32
+  }
+}

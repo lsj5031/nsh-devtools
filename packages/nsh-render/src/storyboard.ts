@@ -1,5 +1,6 @@
-// Storyboard capture on a real nsh target (`nsh test --target windows|web`).
-// Headless screenshots are empty by design in nsh 0.9.0.
+// Screenshot capture on a real nsh target (`nsh test --target windows|web`).
+// Headless screenshots are empty by design in nsh 0.9.0; `--target web` is the
+// documented CI route on Linux.
 
 import type { App } from "nsh/test";
 

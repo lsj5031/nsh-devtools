@@ -1,0 +1,16 @@
+{
+  "name": "nsh-devtools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UI linter, screenshots and recording for nsh apps",
+  "type": "module",
+  "bin": {
+    "nsh-devtools": "bin/nsh-devtools.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs"
+  }
+}

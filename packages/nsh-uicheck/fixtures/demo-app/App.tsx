@@ -16,6 +16,9 @@ function Demo() {
       {/* contrast: #b0b0b0 on #ffffff is about 2.2:1 */}
       <Text style={{ color: "#b0b0b0", fontSize: 15, marginTop: 8 }}>Low contrast 15px label</Text>
 
+      {/* type-scale: 17 px is not on the default type scale */}
+      <Text style={{ color: "#1a1a1a", fontSize: 17, marginTop: 8 }}>Off scale 17px label</Text>
+
       {/* grid-spacing: gap 7 off the 4pt grid; padding-symmetry: left 16 right 6 */}
       <View style={{ flexDirection: "row", gap: 7, paddingLeft: 16, paddingRight: 6, paddingTop: 8, paddingBottom: 8, marginTop: 12, backgroundColor: "#f3f3f3" }}>
         <Text style={{ color: "#1a1a1a", fontSize: 13 }}>Asymmetric</Text>

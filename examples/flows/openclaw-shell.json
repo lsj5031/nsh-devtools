@@ -1,0 +1,27 @@
+{
+  "entry": "tests/VisualConsoleFixture.tsx",
+  "waitFor": "text:OpenClaw Shell",
+  "sizes": [[1440, 900], [1040, 720], [760, 520]],
+  "schemes": ["dark"],
+  "settleMs": 250,
+  "screens": [
+    {
+      "name": "console",
+      "steps": []
+    },
+    {
+      "name": "packaging",
+      "steps": [
+        { "press": "label:Open Packaging" },
+        { "waitFor": "text:Desktop build" }
+      ]
+    },
+    {
+      "name": "settings",
+      "steps": [
+        { "press": "label:Settings" },
+        { "waitFor": "id:settings-content" }
+      ]
+    }
+  ]
+}

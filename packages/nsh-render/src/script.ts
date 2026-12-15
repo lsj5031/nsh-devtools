@@ -1,4 +1,4 @@
-// Declarative interaction steps shared by storyboard and record runners.
+// Declarative interaction steps shared by the screenshots and record runners.
 // The script is JSON so one CLI can drive any app without app-specific glue.
 
 import type { App } from "nsh/test";

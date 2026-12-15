@@ -1,4 +1,11 @@
 {
+  "fps": 8,
+  "frameMs": 125,
+  "mode": "paused",
+  "notes": [],
+  "target": "windows",
+  "entry": "tests/VisualConsoleFixture.tsx",
+  "durationMs": 5750,
   "frames": [
     {
       "file": "frame-0001.png",
@@ -6,255 +13,183 @@
     },
     {
       "file": "frame-0002.png",
-      "t": 204
+      "t": 125
     },
     {
       "file": "frame-0003.png",
-      "t": 297
+      "t": 250
     },
     {
       "file": "frame-0004.png",
-      "t": 416
+      "t": 375
     },
     {
       "file": "frame-0005.png",
-      "t": 480
+      "t": 500
     },
     {
       "file": "frame-0006.png",
-      "t": 573
+      "t": 625
     },
     {
       "file": "frame-0007.png",
-      "t": 665
+      "t": 750
     },
     {
       "file": "frame-0008.png",
-      "t": 758
+      "t": 875
     },
     {
       "file": "frame-0009.png",
-      "t": 1175
+      "t": 1000
     },
     {
       "file": "frame-0010.png",
-      "t": 1256
+      "t": 1125
     },
     {
       "file": "frame-0011.png",
-      "t": 1347
+      "t": 1250
     },
     {
       "file": "frame-0012.png",
-      "t": 1440
+      "t": 1375
     },
     {
       "file": "frame-0013.png",
-      "t": 1578
+      "t": 1500
     },
     {
       "file": "frame-0014.png",
-      "t": 1671
+      "t": 1625
     },
     {
       "file": "frame-0015.png",
-      "t": 1765
+      "t": 1750
     },
     {
       "file": "frame-0016.png",
-      "t": 1857
+      "t": 1875
     },
     {
       "file": "frame-0017.png",
-      "t": 1936
+      "t": 2000
     },
     {
       "file": "frame-0018.png",
-      "t": 2014
+      "t": 2125
     },
     {
       "file": "frame-0019.png",
-      "t": 2108
+      "t": 2250
     },
     {
       "file": "frame-0020.png",
-      "t": 2216
+      "t": 2375
     },
     {
       "file": "frame-0021.png",
-      "t": 2294
+      "t": 2500
     },
     {
       "file": "frame-0022.png",
-      "t": 2387
+      "t": 2625
     },
     {
       "file": "frame-0023.png",
-      "t": 2478
+      "t": 2750
     },
     {
       "file": "frame-0024.png",
-      "t": 2574
+      "t": 2875
     },
     {
       "file": "frame-0025.png",
-      "t": 3204
+      "t": 3000
     },
     {
       "file": "frame-0026.png",
-      "t": 3282
+      "t": 3125
     },
     {
       "file": "frame-0027.png",
-      "t": 3359
+      "t": 3250
     },
     {
       "file": "frame-0028.png",
-      "t": 3468
+      "t": 3375
     },
     {
       "file": "frame-0029.png",
-      "t": 3544
+      "t": 3500
     },
     {
       "file": "frame-0030.png",
-      "t": 3636
+      "t": 3625
     },
     {
       "file": "frame-0031.png",
-      "t": 3744
+      "t": 3750
     },
     {
       "file": "frame-0032.png",
-      "t": 3821
+      "t": 3875
     },
     {
       "file": "frame-0033.png",
-      "t": 3915
+      "t": 4000
     },
     {
       "file": "frame-0034.png",
-      "t": 4024
+      "t": 4125
     },
     {
       "file": "frame-0035.png",
-      "t": 4101
+      "t": 4250
     },
     {
       "file": "frame-0036.png",
-      "t": 4193
+      "t": 4375
     },
     {
       "file": "frame-0037.png",
-      "t": 4286
+      "t": 4500
     },
     {
       "file": "frame-0038.png",
-      "t": 4378
+      "t": 4625
     },
     {
       "file": "frame-0039.png",
-      "t": 4456
+      "t": 4750
     },
     {
       "file": "frame-0040.png",
-      "t": 5045
+      "t": 4875
     },
     {
       "file": "frame-0041.png",
-      "t": 5144
+      "t": 5000
     },
     {
       "file": "frame-0042.png",
-      "t": 5235
+      "t": 5125
     },
     {
       "file": "frame-0043.png",
-      "t": 5309
+      "t": 5250
     },
     {
       "file": "frame-0044.png",
-      "t": 5409
+      "t": 5375
     },
     {
       "file": "frame-0045.png",
-      "t": 5496
+      "t": 5500
     },
     {
       "file": "frame-0046.png",
-      "t": 5587
-    },
-    {
-      "file": "frame-0047.png",
-      "t": 5681
-    },
-    {
-      "file": "frame-0048.png",
-      "t": 5762
-    },
-    {
-      "file": "frame-0049.png",
-      "t": 5852
-    },
-    {
-      "file": "frame-0050.png",
-      "t": 5946
-    },
-    {
-      "file": "frame-0051.png",
-      "t": 6042
-    },
-    {
-      "file": "frame-0052.png",
-      "t": 6132
-    },
-    {
-      "file": "frame-0053.png",
-      "t": 6238
-    },
-    {
-      "file": "frame-0054.png",
-      "t": 6850
-    },
-    {
-      "file": "frame-0055.png",
-      "t": 6946
-    },
-    {
-      "file": "frame-0056.png",
-      "t": 7038
-    },
-    {
-      "file": "frame-0057.png",
-      "t": 7255
-    },
-    {
-      "file": "frame-0058.png",
-      "t": 7347
-    },
-    {
-      "file": "frame-0059.png",
-      "t": 7440
-    },
-    {
-      "file": "frame-0060.png",
-      "t": 7538
-    },
-    {
-      "file": "frame-0061.png",
-      "t": 7624
-    },
-    {
-      "file": "frame-0062.png",
-      "t": 7705
-    },
-    {
-      "file": "frame-0063.png",
-      "t": 7797
+      "t": 5625
     }
-  ],
-  "durationMs": 7899,
-  "fps": 10,
-  "target": "windows",
-  "entry": "tests/VisualConsoleFixture.tsx"
+  ]
 }
