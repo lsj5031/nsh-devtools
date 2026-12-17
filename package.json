@@ -1,9 +1,17 @@
 {
   "name": "nsh-devtools",
   "version": "0.1.0",
-  "private": true,
   "description": "UI linter, screenshots and recording for nsh apps",
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lsj5031/nsh-devtools.git"
+  },
+  "homepage": "https://github.com/lsj5031/nsh-devtools",
+  "bugs": {
+    "url": "https://github.com/lsj5031/nsh-devtools/issues"
+  },
   "bin": {
     "nsh-devtools": "bin/nsh-devtools.mjs"
   },

@@ -14,7 +14,7 @@ function usage(code = 0) {
   nsh-devtools record <app-dir> --script <file> --out <dir> [--target windows|web] [--fps 8]
 
   Run a command with --help for its options.
-  Needs \`nsh\` 0.9.0 on PATH; record/screenshots need a real target and ffmpeg for mp4/gif.
+  Needs \`nsh\` 0.10.0 on PATH (older versions fall back to view scan); record/screenshots need a real target and ffmpeg for mp4/gif.
 `);
   process.exit(code);
 }

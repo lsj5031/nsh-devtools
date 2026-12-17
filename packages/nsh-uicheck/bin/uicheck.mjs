@@ -32,7 +32,7 @@ function usage(code = 0) {
   Other options:
     --target <t>          windows | web (run on a real nsh host); omit for headless
     --platform <p>        platform the headless app believes it runs on (default windows)
-    --source <s>          auto | layoutTree | viewScan (default auto: layoutTree when nsh has it)
+    --source <s>          auto | hybrid | layoutTree | viewScan (default auto: hybrid when nsh has layoutTree)
     --settle <ms>         wait after steps before collecting a snapshot (default 200)
     --config <file>       JSON file with UicheckConfig overrides
     --tokens <file>       theme.json for token colors (default <app>/theme.json if present)
@@ -235,7 +235,7 @@ export async function runLint(argv, meta = {}) {
   else schemes = ["dark"];
   if (schemes.some((s) => s !== "light" && s !== "dark")) return fail(`${binName}: bad scheme (want dark, light or both)`);
 
-  if (cli.source !== "auto" && cli.source !== "layoutTree" && cli.source !== "viewScan") return fail(`${binName}: bad --source ${cli.source} (want auto, layoutTree or viewScan)`);
+  if (cli.source !== "auto" && cli.source !== "hybrid" && cli.source !== "layoutTree" && cli.source !== "viewScan") return fail(`${binName}: bad --source ${cli.source} (want auto, hybrid, layoutTree or viewScan)`);
   if (!Number.isFinite(cli.settle) || cli.settle < 0) return fail(`${binName}: bad --settle ${cli.settle}`);
 
   let screens;

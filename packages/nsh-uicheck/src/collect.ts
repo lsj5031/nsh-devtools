@@ -1,17 +1,20 @@
 // Collects a Snapshot of the screen. Sources are swappable:
 //
-// - `layoutTree`: upstream `app.layoutTree()` when the installed nsh has it
-//   (nsh PR #6164). Gives exact parent links, view types, testIDs, frames,
-//   hidden and clipped flags. Styles are read where a selector exists
-//   (`id:<testID>`).
-// - `viewScan`: fallback for nsh versions without `layoutTree`. The selector
-//   `view:<id>` names a view by its node id, so scanning ids 1..N enumerates
-//   every view on screen. Parents are inferred from box containment.
+// - `hybrid` (default with nsh 0.10+): layoutTree's exact tree geometry and
+//   topology, with the view:<id> scan supplying styles, accessibility and text
+//   styles matched onto tree nodes by frame and tree order. Tree nodes the scan
+//   did not reach fall back to a unique id:<testID> lookup.
+// - `layoutTree`: upstream `app.layoutTree()` alone. Exact geometry and types;
+//   styles and accessibility only where a node has a unique testID.
+// - `viewScan`: fallback for nsh versions without `layoutTree`, and for
+//   comparison. The selector `view:<id>` names a view by its node id, so
+//   scanning ids 1..N enumerates every view on screen. Parents are inferred
+//   from box containment.
 
 import type { App, AccessibilityNode, SpanStyle, ViewStyle } from "nsh/test";
 
-import { inferParents } from "./infer";
-import { layoutTreeSource } from "./layout-tree";
+import { area, containsBox, inferParents, sameBox } from "./infer";
+import { baseNodesFromLayoutTree, countTestIds, enrichNodeFromTestId, hasLayoutTree, layoutTreeSource, readLayoutTree } from "./layout-tree";
 import type { AxInfo, Box, NodeSnapshot, Snapshot, SnapshotSource } from "./types";
 
 export type { SnapshotSource };
@@ -24,11 +27,11 @@ export interface CollectOptions {
   viewport: { width: number; height: number };
   /** Name of the screen in the flow script. */
   screen?: string;
-  /** Source to use: auto picks layoutTree when available (default auto). */
-  source?: "auto" | "layoutTree" | "viewScan";
+  /** Source to use: auto picks hybrid when layoutTree exists (default auto). */
+  source?: "auto" | "hybrid" | "layoutTree" | "viewScan";
   /** Highest node id to probe in the view scan (default 6000). */
   maxId?: number;
-  /** Stop after this many consecutive ids without a view (default 150). */
+  /** Stop after this many consecutive ids without a view (default: scan to maxId). */
   gap?: number;
   /** Skip spanStyle lookups (faster; no type or contrast findings). */
   skipTextStyles?: boolean;
@@ -72,7 +75,10 @@ function textStyleOf(style: SpanStyle) {
 
 async function collectViaViewScan(app: App, options: CollectOptions): Promise<Snapshot> {
   const maxId = options.maxId ?? 6000;
-  const gap = options.gap ?? 150;
+  // Ids are not contiguous (views are created and dropped), so a small gap
+  // limit misses later views. Scanning to maxId costs little; only an explicit
+  // gap option stops early.
+  const gap = options.gap ?? maxId;
   const warnings: string[] = [];
   const nodes: NodeSnapshot[] = [];
   let misses = 0;
@@ -175,6 +181,116 @@ async function collectViaViewScan(app: App, options: CollectOptions): Promise<Sn
   };
 }
 
+async function collectViaHybrid(app: App, options: CollectOptions): Promise<Snapshot> {
+  const warnings: string[] = [];
+  const scan = await collectViaViewScan(app, options);
+  warnings.push(...scan.warnings);
+
+  const base = baseNodesFromLayoutTree(await readLayoutTree(app));
+  const testIdCounts = countTestIds(base);
+  const warnedDuplicates = new Set<string>();
+  const usedScan = new Set<number>();
+  const scanIdByTreeId = new Map<number, number>();
+  const nodes: NodeSnapshot[] = [];
+
+  for (const treeNode of base) {
+    const candidates = scan.nodes.filter((candidate) => !usedScan.has(candidate.id) && sameBox(candidate.box, treeNode.box));
+    let match: NodeSnapshot | null = null;
+    if (candidates.length > 0) {
+      const parentScanId = treeNode.parent !== null ? scanIdByTreeId.get(treeNode.parent) : undefined;
+      const rank = (candidate: NodeSnapshot): number[] => [
+        candidate.hidden === treeNode.hidden ? 0 : 1,
+        candidate.clipped === treeNode.clipped ? 0 : 1,
+        parentScanId !== undefined ? (candidate.parent === parentScanId ? 0 : 1) : treeNode.parent === null && candidate.parent !== null ? 1 : 0,
+        candidate.id,
+      ];
+      candidates.sort((a, b) => {
+        const ra = rank(a);
+        const rb = rank(b);
+        for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i];
+        return 0;
+      });
+      match = candidates[0];
+      usedScan.add(match.id);
+      scanIdByTreeId.set(treeNode.id, match.id);
+    }
+
+    const node: NodeSnapshot = { ...treeNode, box: { ...treeNode.box } };
+    if (match) {
+      node.selector = match.selector;
+      node.background = match.background ?? null;
+      node.opacity = match.opacity;
+      node.effectiveOpacity = match.effectiveOpacity;
+      node.ax = match.ax ?? null;
+      node.text = match.text ?? null;
+    } else if (node.testID) {
+      // The scan did not reach this tree node (usually hidden or zero-size):
+      // fall back to a unique testID lookup when the testID is unambiguous.
+      enrichNodeFromTestId(app, node, testIdCounts, warnedDuplicates, warnings);
+    }
+    nodes.push(node);
+  }
+
+  // Keep any scan node the tree did not contain, attaching it to the smallest
+  // containing node so its styles and accessibility are not lost.
+  const extras: NodeSnapshot[] = [];
+  let nextId = base.length;
+  for (const scanNode of scan.nodes) {
+    if (usedScan.has(scanNode.id)) continue;
+    extras.push({
+      id: ++nextId,
+      type: null,
+      testID: null,
+      selector: scanNode.selector,
+      box: { ...scanNode.box },
+      hidden: scanNode.hidden,
+      clipped: scanNode.clipped,
+      parent: null,
+      parentInferred: true,
+      background: scanNode.background ?? null,
+      opacity: scanNode.opacity,
+      effectiveOpacity: scanNode.effectiveOpacity,
+      ax: scanNode.ax ?? null,
+      text: scanNode.text ?? null,
+    });
+  }
+  if (extras.length > 0) {
+    const all = [...nodes, ...extras];
+    for (const extra of extras) {
+      let best: NodeSnapshot | null = null;
+      let bestArea = Infinity;
+      const extraArea = area(extra.box);
+      for (const candidate of all) {
+        if (candidate.id === extra.id) continue;
+        if (!containsBox(candidate.box, extra.box)) continue;
+        const candidateArea = area(candidate.box);
+        if (candidateArea < extraArea - 0.01) continue;
+        if (Math.abs(candidateArea - extraArea) <= 0.01 && candidate.id > extra.id) continue;
+        if (candidateArea < bestArea - 0.01 || (Math.abs(candidateArea - bestArea) <= 0.01 && best !== null && candidate.id < best.id)) {
+          best = candidate;
+          bestArea = candidateArea;
+        }
+      }
+      extra.parent = best ? best.id : null;
+    }
+    nodes.push(...extras);
+  }
+
+  return {
+    app: options.app,
+    entry: options.entry,
+    platform: options.platform,
+    colorScheme: options.colorScheme,
+    viewport: options.viewport,
+    screen: options.screen,
+    source: "hybrid",
+    nodes,
+    texts: scan.texts,
+    capturedAt: new Date().toISOString(),
+    warnings: [...new Set(warnings)],
+  };
+}
+
 export const viewScanSource: SnapshotSource = {
   name: "viewScan",
   available: () => true,
@@ -184,9 +300,18 @@ export const viewScanSource: SnapshotSource = {
 export async function collectSnapshot(app: App, options: CollectOptions): Promise<Snapshot> {
   const wanted = options.source ?? "auto";
   if (wanted === "viewScan") return viewScanSource.collect(app, options);
-  if (layoutTreeSource.available(app)) return layoutTreeSource.collect(app, options);
   if (wanted === "layoutTree") {
-    throw new Error("app.layoutTree() is not available in this nsh version; use --source auto or --source viewScan");
+    if (!layoutTreeSource.available(app)) {
+      throw new Error("app.layoutTree() is not available in this nsh version; use --source auto or --source viewScan");
+    }
+    return layoutTreeSource.collect(app, options);
   }
+  if (wanted === "hybrid") {
+    if (!hasLayoutTree(app)) {
+      throw new Error("app.layoutTree() is not available in this nsh version; hybrid lint needs nsh with layoutTree");
+    }
+    return collectViaHybrid(app, options);
+  }
+  if (hasLayoutTree(app)) return collectViaHybrid(app, options);
   return viewScanSource.collect(app, options);
 }

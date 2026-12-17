@@ -220,7 +220,7 @@ const unnamedInteractiveRule: Rule = {
         severity: "error",
         message: `${role} at ${round(node.box.width)}x${round(node.box.height)} has no accessible name`,
         nodeIds: [node.id],
-        selector: `view:${node.id}`,
+        selector: node.selector ?? `view:${node.id}`,
         bounds: node.box,
         detail: { role, bounds: node.box },
       });
@@ -611,7 +611,7 @@ const contrastRule: Rule = {
   run(ctx) {
     const out: Finding[] = [];
     const { minContrast, minContrastLarge } = ctx.config;
-    const seen = new Map<string, { count: number; nodeId: number; sample: string; ratio: number; fontSize: number; fontWeight: number; color: string; bg: string; severity: Severity; required: number }>();
+    const seen = new Map<string, { count: number; nodeId: number; selector?: string | null; sample: string; ratio: number; fontSize: number; fontWeight: number; color: string; bg: string; severity: Severity; required: number }>();
     let unchecked = 0;
     let disabledSkipped = 0;
     for (const node of ctx.snap.nodes) {
@@ -643,6 +643,7 @@ const contrastRule: Rule = {
         seen.set(key, {
           count: 1,
           nodeId: node.id,
+          selector: node.selector ?? `view:${node.id}`,
           sample,
           ratio: round(ratio, 2),
           fontSize: round(node.text.fontSize, 1),
@@ -660,7 +661,7 @@ const contrastRule: Rule = {
         severity: entry.severity,
         message: `contrast ${entry.ratio}:1 (needs ${entry.required}:1) for ${entry.fontSize}px/${entry.fontWeight} text ${entry.color} on ${entry.bg}${entry.sample ? `, e.g. "${entry.sample}"` : ""}${entry.count > 1 ? ` (${entry.count} views)` : ""}`,
         nodeIds: [entry.nodeId],
-        selector: `view:${entry.nodeId}`,
+        selector: entry.selector ?? `view:${entry.nodeId}`,
         detail: {
           ratio: entry.ratio,
           required: entry.required,
@@ -783,7 +784,12 @@ export function lint(snap: Snapshot, config: UicheckConfig = {}): Report {
     rulesSkipped,
   };
 
-  if (snap.source === "layoutTree") {
+  if (snap.source === "hybrid") {
+    notes.push(
+      "hybrid source: tree geometry, parents, types, testIDs, hidden and clipped come from app.layoutTree(); styles, accessibility and text styles come from the view:<id> scan matched onto tree nodes by frame and tree order.",
+      "tree nodes the scan did not reach use a unique id:<testID> lookup; duplicate testIDs are skipped with one warning. contrast uses the nearest opaque ancestor background (platform-drawn native backgrounds are not in ViewStyle).",
+    );
+  } else if (snap.source === "layoutTree") {
     notes.push(
       "tree data comes from app.layoutTree(): exact parent links, view types, testIDs, frames, hidden and clipped flags.",
       "app.layoutTree() carries no styles: viewStyle/spanStyle/accessibility are read only for nodes with a testID (id:<testID>).",

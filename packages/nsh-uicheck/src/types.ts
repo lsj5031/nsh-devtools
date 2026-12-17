@@ -55,7 +55,7 @@ export interface NodeSnapshot {
   text?: TextStyle | null;
 }
 
-export type SnapshotSource = "layoutTree" | "viewScan";
+export type SnapshotSource = "hybrid" | "layoutTree" | "viewScan";
 
 export interface Snapshot {
   app: string;

@@ -1,5 +1,5 @@
 nsh-devtools lint  demo-app  420x320  light  (windows)
-6 error(s), 7 warning(s), 1 info  |  18 views  |  11 rules  |  source viewScan
+6 error(s), 7 warning(s), 1 info  |  18 views  |  11 rules  |  source hybrid
 
   ERROR   contrast: contrast 2.17:1 (needs 4.5:1) for 15px/400 text #b0b0b0ff on #ffffffff, e.g. "Low contrast 15px label" [view:14]
 
