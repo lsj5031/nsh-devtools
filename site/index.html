@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nsh-devtools — lint, screenshots and recording for nsh apps</title>
+  <meta name="description" content="nsh-devtools finds real UI problems in nsh apps: tiny or unnamed controls, low contrast, off-window views, bad spacing, overlap and clipping. Plus repeatable screenshots and short recordings through a real nsh target.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1322">
+  <link rel="icon" href="assets/brand/mark.svg" type="image/svg+xml">
+  <meta property="og:title" content="nsh-devtools — lint, screenshots and recording for nsh apps">
+  <meta property="og:description" content="Catch real UI problems in your nsh app: tiny or unnamed controls, low contrast, off-window views and more. Plus screenshots and recordings.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lsj5031.github.io/nsh-devtools/">
+  <meta property="og:image" content="https://lsj5031.github.io/nsh-devtools/assets/video/nsh-devtools-promo-poster.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="nsh-devtools home">
+        <img src="assets/brand/mark.svg" alt="" width="34" height="34">
+        <span>nsh-devtools</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#catches">What it catches</a>
+        <a href="#video">Video</a>
+        <a href="#start">Quick start</a>
+        <a href="#rules">Rules</a>
+        <a href="#limits">Limits</a>
+        <a href="https://github.com/lsj5031/nsh-devtools">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="kicker">UI linter · screenshots · recording for nsh apps</p>
+          <h1>Catch real UI problems in your nsh app.</h1>
+          <p class="lede">nsh-devtools checks every screen and window size in a real nsh run. It finds tiny or unnamed controls, low contrast, off-window views, off-grid spacing, misaligned siblings, overlap and clipping before your users do. It also takes repeatable screenshots and short recordings.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#start">Quick start</a>
+            <a class="btn btn-ghost" href="https://github.com/lsj5031/nsh-devtools">View on GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/lsj5031/nsh-devtools/issues">Open an issue</a>
+          </div>
+          <p class="hero-note">Free and open source (MIT) · nsh 0.10.0 or newer · Node 20+ · no npm dependencies</p>
+        </div>
+        <figure class="hero-shot">
+          <div class="window-frame">
+            <img src="assets/screenshots/fieldnotes-900x640-light.png" width="900" height="640" alt="The Fieldnotes demo app: a sidebar, note cards in a grid, and three small icon buttons above the cards." fetchpriority="high">
+          </div>
+          <figcaption>A small notes app with a few realistic problems. Run the linter and see exactly where they are.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="catches">
+      <div class="wrap">
+        <p class="kicker">What it catches</p>
+        <h2>Problems that tests and screenshots miss</h2>
+        <p class="section-intro">Eleven rules on one snapshot of your app. Reliable rules use exact boxes, tree links, and resolved styles; heuristic rules use boxes and a configurable scale.</p>
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><path d="M5 19h14"/><path d="M8 15h8"/></svg>
+            </span>
+            <h3>Tiny and unnamed controls</h3>
+            <p>Buttons and other interactive views under 24pt, or with no accessible name. A 14x14 icon button is an error; a 20x20 one is a warning.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+            </span>
+            <h3>Low text contrast</h3>
+            <p>Text colour against the nearest opaque ancestor background, with the WCAG ratio in the message. A 2.17:1 label against the 4.5:1 target is an error.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 9h8v6H9z"/><path d="M17 12h4"/></svg>
+            </span>
+            <h3>Off-window views</h3>
+            <p>A view that spills outside the window without being clipped. The report says which edge and by how many points.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/><path d="M8 3v18"/></svg>
+            </span>
+            <h3>Spacing and alignment</h3>
+            <p>Gaps off the 2pt spacing grid, asymmetric container padding, and row or stacked siblings whose edges differ by 2 to 8pt.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/></svg>
+            </span>
+            <h3>Overlaps and clipping</h3>
+            <p>Sibling views that overlap without containing each other, and controls clipped by an ancestor. Off-scale font sizes show up too.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+            </span>
+            <h3>Theme token contrast</h3>
+            <p>Text and surface pairs from your <code>theme.json</code> in light and dark. It resolves <code>var()</code> and <code>oklch()</code> values too.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="video">
+      <div class="wrap">
+        <p class="kicker">Promo video</p>
+        <h2>See it run on a real app</h2>
+        <p class="section-intro">27 seconds, silent. Lint the Fieldnotes demo app and read the real report, then take real screenshots and record real frames on the web target.</p>
+        <div class="video-frame">
+          <video controls preload="none" playsinline poster="assets/video/nsh-devtools-promo-poster.png" width="1920" height="1080">
+            <source src="assets/video/nsh-devtools-promo.mp4" type="video/mp4">
+            <source src="assets/video/nsh-devtools-promo.webm" type="video/webm">
+            Your browser cannot play this video. <a href="assets/video/nsh-devtools-promo.mp4">Download the MP4</a>.
+          </video>
+        </div>
+        <p class="video-note">No audio. <a href="assets/video/nsh-devtools-promo.mp4">Open the MP4</a> · <a href="assets/video/nsh-devtools-promo.webm">WebM</a> · <a href="assets/video/nsh-devtools-promo-poster.png">Poster</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <div class="wrap">
+        <p class="kicker">Quick start</p>
+        <h2>Three commands to your first report</h2>
+        <p class="section-intro">Run from a clone with Node 20+ and nsh 0.10.0+ on <code>PATH</code>. There is nothing to install.</p>
+        <div class="start-grid">
+          <div class="start-main">
+            <div class="code-card">
+              <div class="code-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Terminal</div>
+              <pre><code><span class="c-dim"># 1. get the tool</span>
+git clone https://github.com/lsj5031/nsh-devtools.git
+cd nsh-devtools
+
+<span class="c-dim"># 2. lint the bundled demo app</span>
+node bin/nsh-devtools.mjs lint packages/nsh-uicheck/fixtures/demo-app \
+  --entry App.tsx --size 420x320 --scheme light
+
+<span class="c-dim"># 3. lint your app (or npm link first)</span>
+node bin/nsh-devtools.mjs lint /path/to/your-app \
+  --entry App.tsx --size 1040x720 --scheme both</code></pre>
+            </div>
+            <p class="after-code">The demo fixture has one defect for every rule, so the first run ends with exit code 1, 6 errors, 7 warnings and 1 info. Point the last command at your own app folder.</p>
+          </div>
+          <aside class="install-card" aria-label="Requirements">
+            <img src="assets/brand/mark.svg" alt="" width="64" height="64" aria-hidden="true">
+            <h3>What you need</h3>
+            <ul>
+              <li><strong>nsh 0.10.0 or newer</strong> on <code>PATH</code>. Older versions fall back to the view scan source.</li>
+              <li><strong>Node.js 20 or newer.</strong> No npm dependencies.</li>
+              <li><strong>ffmpeg</strong> for MP4 and GIF output.</li>
+              <li><strong>A real target</strong> (<code>--target web</code> or <code>--target windows</code>) for screenshots and recording. Chrome, Edge or Chromium for web.</li>
+            </ul>
+            <a class="btn btn-primary" href="https://github.com/lsj5031/nsh-devtools#readme">Read the full README</a>
+          </aside>
+        </div>
+        <div class="code-card code-card-wide">
+          <div class="code-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Screenshots and recording</div>
+          <pre><code>nsh-devtools screenshots /path/to/your-app \
+  --script shots.json --out out/shots --target web
+
+nsh-devtools record /path/to/your-app \
+  --script record.json --out out/record --target web --fps 8 --format all</code></pre>
+        </div>
+        <p class="after-code">Screenshots are real PNGs per size and scheme. Recording keeps one <code>app.screenshot()</code> per frame and encodes MP4 and GIF with ffmpeg, with a <code>manifest.json</code> beside them.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="rules">
+      <div class="wrap">
+        <p class="kicker">Rules overview</p>
+        <h2>Eleven rules, two kinds</h2>
+        <p class="section-intro">Reliable rules use exact boxes, tree links, or resolved styles and are errors by default. Heuristic rules use boxes and a configurable scale and are warnings or info. Disable or tune any rule with <code>--config</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Rule</th><th scope="col">What it catches</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>target-size</code></td><td>Interactive controls smaller than 24pt</td><td><span class="pill pill-error">error</span> below 16pt, <span class="pill pill-warn">warning</span> below 24pt</td></tr>
+              <tr><td><code>unnamed-interactive</code></td><td>Interactive views with no label or text</td><td><span class="pill pill-error">error</span></td></tr>
+              <tr><td><code>contrast</code></td><td>Text below the contrast target against its background</td><td><span class="pill pill-error">error</span> below 3:1, <span class="pill pill-warn">warning</span> below 4.5:1</td></tr>
+              <tr><td><code>token-contrast</code></td><td>Theme text/surface pairs from <code>theme.json</code>, light and dark</td><td><span class="pill pill-error">error</span> below 3:1, <span class="pill pill-warn">warning</span> below 4.5:1</td></tr>
+              <tr><td><code>off-window</code></td><td>Unclipped views that spill past the window edge</td><td><span class="pill pill-error">error</span></td></tr>
+              <tr><td><code>clipped</code></td><td>Views clipped by an ancestor (scroll content counts)</td><td><span class="pill pill-info">info</span></td></tr>
+              <tr><td><code>grid-spacing</code></td><td>Sibling gaps and container insets off the spacing grid</td><td><span class="pill pill-warn">warning</span></td></tr>
+              <tr><td><code>padding-symmetry</code></td><td>Opposite insets of a visible container that differ</td><td><span class="pill pill-warn">warning</span></td></tr>
+              <tr><td><code>near-misalignment</code></td><td>Row or stacked siblings whose edges differ by 2 to 8pt</td><td><span class="pill pill-warn">warning</span></td></tr>
+              <tr><td><code>sibling-overlap</code></td><td>Sibling views that overlap without containment</td><td><span class="pill pill-warn">warning</span> if interactive, else <span class="pill pill-info">info</span></td></tr>
+              <tr><td><code>type-scale</code></td><td>Font sizes off the type scale</td><td><span class="pill pill-warn">warning</span>, <span class="pill pill-info">info</span> for too many sizes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="after-code">The real demo reports are in the repo: <a href="https://github.com/lsj5031/nsh-devtools/blob/main/examples/reports/demo-app.txt"><code>examples/reports/demo-app.txt</code></a> and the <a href="https://github.com/lsj5031/nsh-devtools/blob/main/examples/reports/openclaw-shell.md">openclaw-shell report</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="source">
+      <div class="wrap">
+        <p class="kicker">How lint sees your app</p>
+        <h2>Layout tree plus a view scan</h2>
+        <p class="section-intro">With nsh 0.10.0 or newer, lint combines two sources into one snapshot. You get exact geometry and real styles together.</p>
+        <div class="source-grid">
+          <article class="source-card">
+            <h3><code>app.layoutTree()</code></h3>
+            <p>Exact geometry and topology: view type, testID, frame, hidden, clipped, true parent links and tree order.</p>
+            <ul>
+              <li>No inferred parents</li>
+              <li>Finds views a scan cannot reach</li>
+              <li>Handles views with no testID</li>
+            </ul>
+          </article>
+          <div class="source-plus" aria-hidden="true">+</div>
+          <article class="source-card">
+            <h3>View scan</h3>
+            <p>Resolved style, accessibility and text style for every view on screen: background, opacity, role, name, font size and colour.</p>
+            <ul>
+              <li>Contrast and target-size checks</li>
+              <li>Accessibility names on controls</li>
+              <li>Type scale on leaf text</li>
+            </ul>
+          </article>
+          <div class="source-plus" aria-hidden="true">→</div>
+          <article class="source-card source-card-result">
+            <h3>Hybrid snapshot</h3>
+            <p>Scan nodes are matched to tree nodes by exact frame, then hidden/clipped, matched parent and view id. One warning when duplicate testIDs are truly ambiguous.</p>
+            <ul>
+              <li>Default: <code>--source hybrid</code></li>
+              <li>Older nsh: falls back to <code>viewScan</code></li>
+              <li>Force either with <code>--source</code></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="limits">
+      <div class="wrap">
+        <p class="kicker">Known limits</p>
+        <h2>What it will not do yet</h2>
+        <div class="limits-grid">
+          <div class="limit">
+            <h3>Heuristics can be wrong</h3>
+            <p><code>grid-spacing</code>, <code>padding-symmetry</code>, <code>near-misalignment</code>, <code>sibling-overlap</code>, <code>type-scale</code> and <code>clipped</code> use boxes and a configurable scale. Custom layouts, wrappers and overlays can trigger warnings. Review them, and disable noisy rules with <code>config.disable</code>.</p>
+          </div>
+          <div class="limit">
+            <h3>Contrast can skip text</h3>
+            <p>Text with no opaque ancestor background, disabled controls, and text over native-drawn backgrounds are skipped. Each report's notes show the counts. <code>clipped</code> stays info-only because scroll content also reports as clipped.</p>
+          </div>
+          <div class="limit">
+            <h3>Hybrid matches by exact frame</h3>
+            <p>Equal-frame wrappers are told apart by tree order and parent. Hidden or zero-size tree nodes have no scan data, so their styles and accessibility are read only when they have a unique testID.</p>
+          </div>
+          <div class="limit">
+            <h3>Web recording is real-time</h3>
+            <p>In nsh 0.10.0, <code>--target web</code> rejects <code>clock.pause()</code>, so recording uses the wall clock there. Use <code>--target windows</code> for the paused clock. Web screenshots need a browser; Rust apps need <code>clang</code> for wasm.</p>
+          </div>
+          <div class="limit">
+            <h3>Not everything is visible</h3>
+            <p>Focus, press handlers, tooltip text and custom modal semantics are not reachable from the JS API. <code>--attach</code>, <code>--target tui</code> and <code>--target gpui</code> are not implemented.</p>
+          </div>
+          <div class="limit">
+            <h3>Not on npm</h3>
+            <p>Run the CLI from a clone, or run <code>npm link</code> to put <code>nsh-devtools</code> on your <code>PATH</code>. It is MIT licensed and free to use.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta" id="feedback">
+      <div class="wrap cta-inner">
+        <img src="assets/brand/mark.svg" alt="" width="72" height="72" aria-hidden="true">
+        <h2>Found a bug or a false positive?</h2>
+        <p>Open an issue with a small repro (the app TSX or a flow script) and the report output. Rule ideas are welcome there too.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/lsj5031/nsh-devtools/issues">Open an issue</a>
+          <a class="btn btn-ghost" href="https://github.com/lsj5031/nsh-devtools">Source on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/brand/mark.svg" alt="" width="28" height="28" aria-hidden="true">
+        <span>nsh-devtools</span>
+      </div>
+      <p>Free and open source under the MIT license. Lint, screenshots and recording for <a href="https://nsh.dev">nsh</a> apps.</p>
+      <nav aria-label="Footer">
+        <a href="https://github.com/lsj5031/nsh-devtools">GitHub</a>
+        <a href="https://github.com/lsj5031/nsh-devtools/blob/main/README.md">README</a>
+        <a href="https://github.com/lsj5031/nsh-devtools/issues">Issues</a>
+        <a href="https://github.com/lsj5031/nsh-devtools/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

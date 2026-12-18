@@ -1,0 +1,7 @@
+{
+  "entry": "App.tsx",
+  "viewport": [900, 640],
+  "scheme": "light",
+  "holdAfterStepMs": 200,
+  "steps": [{ "hold": 1500 }]
+}

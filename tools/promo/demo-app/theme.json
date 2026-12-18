@@ -1,0 +1,15 @@
+{
+  "name": "fieldnotes demo",
+  "cssVars": {
+    "light": {
+      "background": "#f6f3ec",
+      "foreground": "#1f2933",
+      "muted-foreground": "#b9b4a8"
+    },
+    "dark": {
+      "background": "#14181c",
+      "foreground": "#f2f0ea",
+      "muted-foreground": "#4a5058"
+    }
+  }
+}

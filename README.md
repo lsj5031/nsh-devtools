@@ -1,110 +1,91 @@
 # nsh-devtools
 
-Developer tools for [nsh](https://nsh.dev) apps: a UI linter, screenshot
-capture, and screen recording.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-The tools are a small rule engine plus a thin wrapper over `nsh test`. They do
-not replace or reimplement nsh. Lint runs inside `nsh test` using the public
-JS API. Screenshots and recordings use a real nsh target (`--target windows`,
-`--target web`, and so on) plus `app.screenshot()` and ffmpeg.
+nsh-devtools is a small toolkit for checking and capturing the UI of
+[nsh](https://nsh.dev) apps. It finds real problems that tests and screenshots
+miss: tiny or unnamed controls, low-contrast text, views that spill outside the
+window, off-grid spacing, misaligned siblings, overlaps, clipped controls, and
+theme tokens that fail contrast. It also takes repeatable screenshots and
+records short videos of your app through a real nsh target.
 
-## Who it is for
+You run it from a clone with Node. Your app keeps using plain `nsh test` and
+the public JS API; nothing is added to nsh itself.
 
-nsh app developers who want to catch common UI problems in tests, and who want
-repeatable screenshots and short recordings of their app without writing a
-custom harness.
+![A 27-second silent promo: the real lint report, then screenshots, then a recording](docs/media/nsh-devtools-promo.gif)
 
-## What it does
+**The 27-second promo (silent):** lint a small notes app and see the report
+with the real problem boxes, then `screenshots` and `record` on the web target.
+[MP4](docs/media/nsh-devtools-promo.mp4) ·
+[WebM](docs/media/nsh-devtools-promo.webm) ·
+[Poster](docs/media/nsh-devtools-promo-poster.png). The video is rebuilt from
+the real tool with `python tools/promo/build-promo.py`.
 
-- **`lint`**: lints every screen and window size in a flow script. It checks
-  layout, spacing, alignment, overlap, clipping, target size, accessible names,
-  type scale, and contrast. It prints a text or Markdown report, can write JSON,
-  and exits non-zero on errors.
-- **`screenshots`**: saves PNG screenshots at several window sizes and color
-  schemes through `nsh test --target` and `app.screenshot()`.
-- **`record`**: drives the app with a paused manual clock
-  (`app.clock.pause()` / `app.clock.runFor()`), takes one `app.screenshot()`
-  per frame, and encodes the frames to MP4 and GIF with ffmpeg.
+## What it catches
 
-## Requirements
+Here are two real captures of the Fieldnotes demo app
+([`tools/promo/demo-app`](tools/promo/demo-app)), taken with
+`nsh-devtools screenshots --target web`:
 
-- `nsh` on `PATH`. Tested with `nsh 0.10.0 (138a434)`. nsh 0.10.0 or newer gives the hybrid lint source; older versions fall back to `viewScan`.
-- Node.js 20 or newer. Tested with Node 26. There are no npm dependencies.
-- `ffmpeg` on `PATH` for MP4 and GIF output.
-- For `screenshots` and `record`: a real target that draws the app
-  (`--target windows`, `--target web`, and so on). Headless runs reject
-  `app.screenshot()` with "a screenshot needs a real platform".
-- For `--target web`: Chrome, Edge, or Chromium. An app with a Rust crate
-  builds that crate to wasm and needs `clang`; pure TSX apps do not.
+![Fieldnotes demo app at 900x640, light](docs/screenshots/fieldnotes-900x640-light.png)
 
-## Install
+![Fieldnotes demo app at 720x560, light](docs/screenshots/fieldnotes-720x560-light.png)
 
-Clone the repo and run the CLI with Node. There are no dependencies to install.
+The same app gets this lint report:
+
+```text
+nsh-devtools lint  demo-app  900x640  light  (windows)
+7 error(s), 1 warning(s), 1 info  |  88 views  |  11 rules  |  source hybrid
+
+  ERROR   contrast: contrast 2.17:1 (needs 4.5:1) for 13px/400 text #b0b0b0ff on #ffffffff, e.g. "Oat milk, lemons, bread, coffee beans." [view:126]
+
+  ERROR   off-window: view "Saved just now" spills outside the 900x640 window (right by 40, bottom by 10) [view:238]
+  ERROR   off-window: view "Saved just now" spills outside the 900x640 window (right by 40, bottom by 10) [view:240]
+
+  ERROR   target-size: button "Pin" is 14x14 (minimum 24pt, error below 16pt) [label:Pin]
+
+  ERROR   token-contrast: (light) muted-foreground on background: 1.87:1 (needs 4.5:1)
+  ERROR   token-contrast: (dark) muted-foreground on background: 2.19:1 (needs 4.5:1)
+
+  ERROR   unnamed-interactive: button at 36x28 has no accessible name [view:94]
+
+  WARNING target-size: button "Sort" is 20x20 (minimum 24pt, error below 16pt) [label:Sort]
+
+  INFO    sibling-overlap: siblings "All notes Everything you wrot…" and "Saved just now" overlap by 150x28pt [view:238]
+
+total: 1 snapshot(s), 7 error(s), 1 warning(s), 1 info
+```
+
+The exit code is `1` when there are errors. `--markdown` and `--json` write the
+same findings in machine-readable form. A second fixture,
+`packages/nsh-uicheck/fixtures/demo-app`, has one deliberate defect for every
+rule (6 errors, 7 warnings, 1 info); its full output is at
+[`examples/reports/demo-app.txt`](examples/reports/demo-app.txt).
+
+## Install and first run
+
+You need `nsh` 0.10.0 or newer on `PATH` and Node.js 20 or newer. There are no
+npm dependencies to install.
 
 ```bash
 git clone https://github.com/lsj5031/nsh-devtools.git
 cd nsh-devtools
-node bin/nsh-devtools.mjs --help
-```
-
-To put `nsh-devtools` on your `PATH`, run `npm link` in the repo.
-
-## First run
-
-Lint the bundled demo app (headless, about one second):
-
-```bash
 node bin/nsh-devtools.mjs lint packages/nsh-uicheck/fixtures/demo-app \
   --entry App.tsx --size 420x320 --scheme light
 ```
 
-Expected result: exit code 1, 6 errors, 7 warnings, 1 info. The fixture has
-deliberate defects for each rule.
-
-Take screenshots of the demo app on the web target:
+Expected: exit code `1`, 6 errors, 7 warnings, 1 info. To put `nsh-devtools` on
+your `PATH`, run `npm link`. Then lint your own app:
 
 ```bash
-node bin/nsh-devtools.mjs screenshots packages/nsh-uicheck/fixtures/demo-app \
-  --script examples/render/demo-web-screenshots.json \
-  --out out/demo-shots --target web
+nsh-devtools lint /path/to/your-app --entry App.tsx --size 1040x720 --scheme both
 ```
 
-Record the demo app on the web target:
+Lint a full flow of screens and window sizes in one run:
 
 ```bash
-node bin/nsh-devtools.mjs record packages/nsh-uicheck/fixtures/demo-app \
-  --script examples/render/demo-web-record.json \
-  --out out/demo-record --target web --fps 8 --format all
+nsh-devtools lint /path/to/your-app --flow flow.json --markdown out/report.md
 ```
-
-The tool stages helper sources in `<app>/.nsh-devtools/` for the run and
-removes the folder afterwards unless you pass `--keep`. `nsh test` does not
-auto-discover hidden folders.
-
-## Commands
-
-The entry point is `bin/nsh-devtools.mjs` (npm bin name: `nsh-devtools`). Run a
-command with `--help` for its full options.
-
-```text
-nsh-devtools lint <app-dir> [--flow <flow.json>] [options]
-nsh-devtools screenshots <app-dir> --script <file> --out <dir> [--target windows|web]
-nsh-devtools record <app-dir> --script <file> --out <dir> [--target windows|web] [--fps 8]
-```
-
-`storyboard` is accepted as an alias for `screenshots`.
-
-### lint
-
-Flow mode lints several screens and window sizes in one run:
-
-```bash
-node bin/nsh-devtools.mjs lint /path/to/your-app \
-  --flow examples/flows/my-app.json \
-  --json out/report.json --markdown out/report.md --verbose
-```
-
-A flow script is JSON:
 
 ```json
 {
@@ -112,7 +93,6 @@ A flow script is JSON:
   "waitFor": "text:My App",
   "sizes": [[1440, 900], [1040, 720], [760, 520]],
   "schemes": ["dark"],
-  "settleMs": 250,
   "config": { "disable": ["token-contrast"] },
   "screens": [
     { "name": "home", "steps": [] },
@@ -124,240 +104,117 @@ A flow script is JSON:
 }
 ```
 
-- `entry`: TSX file opened with `open()`, relative to the app folder.
-- `sizes`: `[width, height]` pairs in points. Default `[[1040, 720]]`.
-- `schemes`: `["light"]`, `["dark"]`, or both. Default `["dark"]`.
-- `screens`: each screen runs the steps added since the previous screen. The
-  app is opened fresh for each size and scheme, then all screens replay in
-  order. Each screen gives one snapshot and one report.
-- `config`: lint configuration overrides (same fields as `UicheckConfig`).
-- Steps: `{ "press": sel }`, `{ "pressIfShows": sel }`,
-  `{ "type": { "selector": sel, "text": "..." } }`,
-  `{ "scroll": { "selector": sel, "distance": n } }`,
-  `{ "waitFor": sel, "timeout": ms }`, `{ "wait": ms }`.
+## Screenshots and recordings
 
-Without a flow file, `--entry`, `--size` (repeatable), `--scheme dark|light|both`,
-`--wait-for`, and `--press` (repeatable) lint one screen per size and scheme.
-When a flow file is given, `--entry`, `--size`, `--scheme`, and `--wait-for`
-override the flow values.
-
-Common options:
-
-| Option | Meaning |
-|---|---|
-| `--target windows\|web` | Run on a real nsh host instead of headless |
-| `--platform <p>` | Platform the headless app sees (default `windows`) |
-| `--source auto\|hybrid\|layoutTree\|viewScan` | Snapshot source (default `auto`: hybrid when the nsh build has `layoutTree`, else viewScan) |
-| `--settle <ms>` | Wait after steps before collecting (default `200`) |
-| `--config <file>` | JSON file with `UicheckConfig` overrides |
-| `--tokens <file>` | Theme JSON for token colors (default `<app>/theme.json`) |
-| `--json <file>`, `--markdown <file>` | Write machine- and human-readable reports |
-| `--snapshot <file>` | Write the collected snapshot(s) as JSON |
-| `--max <n>` | Maximum findings printed per report (default 80) |
-| `--verbose` | Print notes |
-| `--fail-on-warnings` | Exit non-zero on warnings too |
-| `--keep` | Keep `<app>/.nsh-devtools/` |
-
-Exit codes: `0` when there are no errors, `1` on errors (or warnings with
-`--fail-on-warnings`), `2` for usage errors. A failed `nsh test` run also exits
-non-zero and prints the nsh output.
-
-### screenshots
+`nsh-devtools screenshots` saves real PNGs at several sizes and color schemes by
+driving `nsh test --target` and `app.screenshot()`. `nsh-devtools record` takes
+one screenshot per frame and encodes the take with ffmpeg to MP4, GIF, or both,
+with a `manifest.json` beside them.
 
 ```bash
-node bin/nsh-devtools.mjs screenshots /path/to/your-app \
-  --script examples/render/demo-web-screenshots.json \
-  --out out/shots --target windows
+nsh-devtools screenshots /path/to/your-app \
+  --script shots.json --out out/shots --target web
+
+nsh-devtools record /path/to/your-app \
+  --script record.json --out out/record --target web --fps 8 --format all
 ```
 
-Script fields: `entry`, optional `waitFor`, `sizes`, `schemes`, `settleMs`, and
-`shots` (`{ "name": "...", "steps": [...] }`). Each file is named
-`<shot>-<width>x<height>-<scheme>.png`. Files are device pixels: on a 2x display
-1040x720 points becomes 2080x1440 pixels.
-
-An entry that pins its own color scheme (for example `setColorScheme("dark")`
-at startup) ignores `app.setColorScheme()`, so light and dark files are the
-same. Use an entry that follows the system appearance for distinct schemes.
-
-Options: `--target <windows|web|macos|linux>` (default `windows`), `--browser
-<path>` for web, `--out <dir>`, `--script <file>`, `--keep`.
-
-### record
-
-```bash
-node bin/nsh-devtools.mjs record /path/to/your-app \
-  --script examples/render/demo-web-record.json \
-  --out out/record --target windows --fps 8 --format all
-```
-
-Script fields: `entry`, optional `waitFor`, `viewport`, `scheme`, `before`
-(steps before recording starts), `holdAfterStepMs` (default 300), `maxFrames`
-(default 500), and `steps` (the same step objects plus `{ "hold": ms }`).
-
-Recording follows the nsh design: open with `{ clock: {} }`, call
-`app.clock.pause()`, advance with `app.clock.runFor(1000/fps)` and take one
-`app.screenshot()` per frame, then encode with ffmpeg. On `--target windows`
-the paused clock makes frame timing deterministic. `--target web` rejects
-`clock.pause()` in nsh 0.9.0; `record` falls back to real-time frame capture
-and writes the reason in `manifest.json` (`mode: "wall"`). Use `--target
-windows` (or another target that supports `clock.pause()`) for deterministic
-recording, and `--target web` for CI screenshots.
-
-Options: `--fps <n>` (default 8, range 1..60), `--format mp4|gif|frames|all`
-(default `all`), `--target`, `--browser`, `--script`, `--out`, `--keep`.
-
-Output: `manifest.json` (fps, frame step, mode, notes, per-frame start time and
-duration), `frames/` (when requested), `recording.mp4` (H.264, yuv420p,
-faststart), and `recording.gif` (palettegen/paletteuse). The concat demuxer uses
-the per-frame durations from the manifest.
+A screenshot script has `entry`, optional `waitFor`, `sizes`, `schemes`, and
+`shots` (each with a `name` and optional `steps`). A record script has `entry`,
+`viewport`, `scheme`, `before`, and `steps` (the same step objects plus
+`{"hold": ms}`). Files are named `<shot>-<width>x<height>-<scheme>.png`.
+Screenshots and recordings need a real target (`--target web` or
+`--target windows`); headless runs reject `app.screenshot()`. Run a command with
+`--help` for all options.
 
 ## Rules
 
-Each rule has a kind. **Reliable** rules use exact box, tree, or resolved style
-data and are errors by default. **Heuristic** rules use boxes and inferred
-hierarchy, or a configurable scale, and are warnings (or info) by default.
+Reliable rules use exact boxes, tree links, or resolved styles and are errors by
+default. Heuristic rules use boxes and an inferred or configurable scale and are
+warnings or info by default. Tune or disable any of them with `--config` or a
+flow `config` block.
 
-| Rule | Kind | Default severity | Data and notes |
-|---|---|---|---|
-| `target-size` | reliable | error below 16 pt, warning below 24 pt | a11y role + box; config `minTarget`, `minTargetError` |
-| `unnamed-interactive` | reliable | error | interactive role without label or text |
-| `off-window` | reliable | error | unclipped view spills outside the viewport |
-| `contrast` | reliable | error below 3:1, warning below threshold | leaf `spanStyle.color` against composited ancestor backgrounds; disabled controls and text without an opaque background ancestor are skipped and counted in notes |
-| `token-contrast` | reliable | error below 3:1, warning below 4.5:1 | theme tokens from `<app>/theme.json` (`var()` and `oklch()` resolved); checks common text/surface pairs in light and dark |
-| `type-scale` | heuristic | warning / info | leaf `spanStyle.fontSize` against `fontSizes`; >`maxFontSizes` distinct sizes is info |
-| `grid-spacing` | heuristic | warning | sibling gaps and container insets off the spacing grid; default grid 2 pt (accepts 2 pt half-steps), `minSpacing` 4 pt, `maxSpacingGap` 32 pt; skips text paragraph rhythm, thin decorations, transparent wrappers, and shells with a dominant child |
-| `padding-symmetry` | heuristic | warning | opposite insets of a visible-background container with at least two children; ignores differences of 2 pt or less and insets below `minSpacing` |
-| `near-misalignment` | heuristic | warning | same-height row siblings or same-width stacked siblings with top/left edges off by more than 1 pt and up to 8 pt; skips text and overlapping layers |
-| `sibling-overlap` | heuristic | warning if interactive, else info | sibling boxes overlap without containment; non-interactive overlaps smaller than 8 pt on either axis are skipped |
-| `clipped` | heuristic | info | `layout.clipped`; scroll content also reports clipped, so this stays info |
+| Rule | What it catches | Default |
+|---|---|---|
+| `target-size` | Interactive controls smaller than 24pt | error below 16pt, warning below 24pt |
+| `unnamed-interactive` | Buttons and other interactive views with no label or text | error |
+| `contrast` | Text below the contrast target for its size against the nearest opaque background | error below 3:1, warning below 4.5:1 |
+| `token-contrast` | Theme text/surface pairs from `theme.json` in light and dark | error below 3:1, warning below 4.5:1 |
+| `off-window` | Views that spill outside the window without being clipped | error |
+| `clipped` | Views clipped by an ancestor (scroll content counts too) | info |
+| `grid-spacing` | Sibling gaps and container insets off the spacing grid | warning |
+| `padding-symmetry` | Opposite insets of a visible container that differ | warning |
+| `near-misalignment` | Same-height row siblings or same-width stacked siblings whose edges differ by 2 to 8pt | warning |
+| `sibling-overlap` | Sibling views that overlap without one containing the other | warning if interactive, else info |
+| `type-scale` | Font sizes off the type scale | warning, info when there are too many sizes |
 
-`UicheckConfig` fields (pass with `--config` or in a flow `config` block):
-`grid`, `gridTolerance`, `minSpacing`, `minTarget`, `minTargetError`,
-`fontSizes`, `maxFontSizes`, `minContrast`, `minContrastLarge`,
-`offWindowTolerance`, `overlapTolerance`, `maxSpacingGap`, `maxPerRule`,
-`disable` (rule names), `tokens`, `contrastPairs`.
+`examples/reports/demo-app.txt` shows every rule firing once. The rule
+definitions live in
+[`packages/nsh-uicheck/src/rules.ts`](packages/nsh-uicheck/src/rules.ts).
 
-### Sample report
+## How lint sees your app
 
-`examples/reports/demo-app.txt` is the demo fixture report: 6 errors, 7
-warnings, 1 info, exit code 1. It shows every rule firing once.
+With nsh 0.10.0 or newer, lint uses a **hybrid** source by default:
 
-## Snapshot model and sources
+- **`app.layoutTree()`** gives exact geometry and structure: view type, testID,
+  frame, hidden, clipped, true parent links, and tree order.
+- **A view scan** (selectors `view:<id>`) gives what the tree lacks: resolved
+  background and opacity, accessibility role and name, and text style.
 
-The rule engine reads one `Snapshot` shape: nodes with box, parent, hidden,
-clipped, opacity/background, accessibility info, and leaf text style. The
-collector is a swappable source:
+The collector matches scan nodes to tree nodes by exact frame, breaking ties by
+hidden/clipped, matched parent, and view id. A tree node the scan did not reach
+falls back to a unique `id:<testID>` lookup. This keeps style and accessibility
+checks for views without a testID and removes the inferred-parent false
+positives of a pure view scan, such as hidden wrappers and overlays. Duplicate
+testIDs are matched by frame when the scan sees them, and skipped with one
+warning when they are truly ambiguous.
 
-- **`hybrid`** (default with nsh 0.10+): `app.layoutTree()` supplies exact
-  geometry and topology (`type`, `testID`, `frame`, `hidden`, `clipped`,
-  exact `parent` links, tree order). A `view:<id>` scan supplies what the tree
-  lacks: resolved `viewStyle` (background, opacity), `accessibility`, and
-  `spanStyle` for leaf text. Scan nodes are matched to tree nodes by exact
-  frame, breaking ties by hidden/clipped, matched parent, and view id; tree
-  nodes the scan did not reach fall back to a unique `id:<testID>` lookup
-  (using `id:<testID> >> text:/.+/` for text spans). Duplicate testIDs are
-  matched by frame when the scan sees them; only truly ambiguous ones are
-  skipped, with one warning per testID. This keeps style and accessibility
-  checks for nodes without a testID and removes the inferred-parent false
-  positives of `viewScan` (for example hidden wrappers and overlays).
-- **`layoutTree`**: `app.layoutTree()` alone. Exact geometry and types, but
-  styles and accessibility only for nodes with a unique testID. Use
-  `--source layoutTree` to require it and fail if the installed nsh lacks it.
-- **`viewScan`**: fallback for nsh versions without `layoutTree`, and for
-  comparison. The selector `view:<id>` names a view by its node id, so the
-  collector scans ids from 1 to `maxId` and keeps every id with a layout.
-  It reads `layout`, `viewStyle`, `accessibility`, and `spanStyle` per leaf
-  text. Parent links are inferred from box containment (smallest container;
-  equal-frame wrappers ordered by id). Use `--source viewScan` to force it.
-
-In the hybrid and view scan paths, `clipped` is true for scroll content too.
-Platform-drawn native backgrounds (for example native switches) are not in
-`ViewStyle`, so some text views are skipped by the contrast rule and counted
-in the report notes. Focus, press handlers, tooltip copy, and custom modal
-semantics are not reachable from `nsh/test`. `viewScan` cannot see view kind,
-testID, or the true parent; hybrid gets those from `layoutTree`. Hidden or
-zero-size tree nodes have no scan data, so their styles and accessibility are
-read only when they have a unique testID.
+On older nsh versions without `layoutTree`, lint falls back to `viewScan`. You
+can force a source with `--source hybrid`, `--source layoutTree`, or
+`--source viewScan`.
 
 ## Known limits and false positives
 
-- **Hybrid matching uses exact frames.** A scan node is matched to a tree node
-  by the same frame; equal-frame wrappers are disambiguated by tree order and
-  parent. A scan node with no tree match is kept and attached to its smallest
-  containing node. If a view is missing from the scan at a small window size
-  (for example an off-window view), the tree node is still kept and geometry
-  rules still report it.
+- **Hybrid matches by exact frame.** Equal-frame wrappers are told apart by tree
+  order and parent. A scan node with no tree match is kept and attached to its
+  smallest containing node. A hidden or zero-size tree node has no scan data, so
+  its styles and accessibility are read only when it has a unique testID.
 - **Heuristic rules can be false positives.** `grid-spacing`,
   `padding-symmetry`, `near-misalignment`, `sibling-overlap`, `type-scale`, and
-  `clipped` use a configurable scale and, in `viewScan` mode, inferred parents,
-  so wrappers, overlays, and custom layouts can trigger warnings. Hybrid uses
-  exact parents from `layoutTree`, which removes most of these. Review
-  heuristic findings before acting on them. Disable noisy rules with
-  `config.disable` or tune thresholds.
+  `clipped` use a configurable scale and, in `viewScan` mode, inferred parents.
+  Wrappers, overlays, and custom layouts can trigger warnings. Review heuristic
+  findings before acting on them, and disable noisy rules with `config.disable`
+  or tune thresholds.
 - **Contrast can miss text.** Text without an opaque ancestor background,
   disabled controls, and text whose background is drawn natively are skipped.
-  Notes in each report show the skipped counts.
-- **`clipped` is info-only** because scroll content also reports `clipped`.
-- **`--target web` and Rust apps.** Apps with a Rust crate need `clang` to
-  build for wasm32. Use `--target windows` (or another native target) when
-  `clang` is not available.
-- **Recording on web is real-time.** In nsh 0.10.0, `--target web` rejects
-  `clock.pause()`, so `record` uses wall-clock frame capture there
-  (`mode: "wall"`). Use a target that supports `clock.pause()` for
-  deterministic frames.
+  Each report's notes show the skipped counts. `clipped` is info-only because
+  scroll content also reports `clipped`.
+- **Web recording is real-time in nsh 0.10.0.** `--target web` rejects
+  `clock.pause()`, so `record` captures on the wall clock there (`mode: "wall"`
+  in `manifest.json`). Use `--target windows`, or another target that supports
+  `clock.pause()`, for deterministic frames. `--target web` with a Rust crate
+  also needs `clang` for the wasm build.
 - **Not implemented:** `--attach`, `--target tui`, and `--target gpui`.
-- **Not published to npm.** Run the CLI from a clone, or run `npm link`.
-
-## Status
-
-Working for the tested path (nsh 0.10.0, hybrid headless lint, web-target
-screenshots and recording). The test suite (`npm test`) has 5 end-to-end tests:
-lint rule outcomes, flow mode, hybrid vs layoutTree-only geometry/style checks,
-duplicate testIDs and untagged buttons, and screenshots plus recording on the
-web target.
-
-## Tests
-
-```bash
-npm test
-```
-
-The tests run the real CLI:
-
-- `test/lint.test.mjs`: rule outcomes on the demo fixture (exact error, warning,
-  and info outcomes by rule), JSON/Markdown/snapshot output, a flow script with
-  two screens and two window sizes plus CLI overrides, a hybrid vs
-  layoutTree-only check for target size, unnamed controls and contrast, and a
-  duplicate-testID fixture with untagged 20x20 buttons.
-- `test/render.test.mjs`: web-target screenshots (PNG signature and pixel
-  dimensions), record pipeline (manifest, frames, PNG count, MP4 and GIF
-  signatures and size), and `--fps` reaching the manifest.
-
-The render test needs `nsh` with the web runtime, a browser, and `ffmpeg`.
-Tests copy the fixture to a temp folder, so they do not modify the repo.
-
-## Repository layout
-
-```text
-bin/nsh-devtools.mjs              unified CLI: lint, screenshots, record
-packages/nsh-uicheck/             snapshot sources, rule engine, reports
-  src/                            TS helpers staged into the app for nsh test
-  bin/uicheck.mjs                 lint subcommand implementation
-  fixtures/demo-app/              small app with one defect per rule
-packages/nsh-render/              steps, screenshots, record helpers
-  src/                            TS helpers staged into the app for nsh test
-  bin/render.mjs                  screenshots and record subcommands
-examples/render/                  screenshot and record scripts for the demo app
-examples/reports/                 sample report from the demo fixture
-test/                             node:test end-to-end tests
-```
+- **Not published to npm.** Run the CLI from a clone, or run `npm link`. The
+  JS API also cannot see focus, press handlers, tooltip copy, or custom modal
+  semantics.
 
 ## Feedback
 
-Open an issue at
-<https://github.com/lsj5031/nsh-devtools/issues>. Bug reports with a small
-repro (app TSX or flow script) and false-positive examples are especially
-useful.
+Use [GitHub Issues](https://github.com/lsj5031/nsh-devtools/issues) for bugs
+and false positives. A small repro (the app TSX or a flow script) and the report
+output help a lot. Issues are the best place for rule ideas too.
+
+## Development
+
+`npm test` runs 5 end-to-end tests against the real CLI: rule outcomes, flow
+mode, hybrid vs layoutTree-only checks, duplicate testIDs and untagged buttons,
+and screenshots plus recording on the web target. The render tests need `nsh`
+with the web runtime, a browser, and `ffmpeg`. See
+[`tools/promo/README.md`](tools/promo/README.md) for the promo build and
+[`site/`](site/) for the product page. The repo also keeps the per-package notes
+in [`packages/nsh-uicheck/README.md`](packages/nsh-uicheck/README.md) and
+[`packages/nsh-render/README.md`](packages/nsh-render/README.md).
 
 ## License
 

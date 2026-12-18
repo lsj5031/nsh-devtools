@@ -1,0 +1,7 @@
+{
+  "entry": "App.tsx",
+  "sizes": [[900, 640], [720, 560]],
+  "schemes": ["light"],
+  "settleMs": 150,
+  "shots": [{ "name": "notes" }]
+}

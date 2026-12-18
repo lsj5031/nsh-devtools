@@ -1,0 +1,11 @@
+{
+  "name": "Fieldnotes",
+  "id": "dev.nsh.devtools.promo.fieldnotes",
+  "version": "0.1.0",
+  "build": 1,
+  "window": {
+    "title": "Fieldnotes",
+    "defaultSize": { "width": 900, "height": 640 },
+    "minSize": { "width": 640, "height": 480 }
+  }
+}

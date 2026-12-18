@@ -4,3 +4,6 @@ target/
 .nsh-devtools/
 *.log
 out/
+site/assets/video/
+__pycache__/
+*.pyc
