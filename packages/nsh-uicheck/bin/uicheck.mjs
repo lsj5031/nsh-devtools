@@ -10,6 +10,7 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { lintFeedbackSource } from "../src/feedback.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, "..");
@@ -395,19 +396,33 @@ test("lint", async () => {
   const warnings = reports.reduce((n, r) => n + r.summary.warnings, 0);
   const infos = reports.reduce((n, r) => n + r.summary.infos, 0);
   console.log(`total: ${reports.length} snapshot(s), ${errors} error(s), ${warnings} warning(s), ${infos} info`);
+  // Source feedback rules scan the app before it runs, so swallowed failures, silent slow
+  // commands, missing retry resets, and unguarded slow buttons are caught even without a screen.
+  const feedback = lintFeedbackSource(appDir, config.feedback ?? {});
+  console.log(`feedback source: ${feedback.summary.files} file(s), ${feedback.summary.errors} error(s), ${feedback.summary.warnings} warning(s)`);
+  for (const finding of feedback.findings.slice(0, cli.max)) {
+    console.log(`  ${finding.severity.toUpperCase().padEnd(7)} ${finding.rule}: ${finding.message} [${finding.file}:${finding.line}]`);
+  }
+  if (feedback.findings.length > cli.max) {
+    console.log(`  ... ${feedback.findings.length - cli.max} more feedback finding(s)`);
+  }
   if (cli.snapshot) {
     writeFileSync(path.resolve(cli.snapshot), JSON.stringify(payload.snapshots, null, 2));
     console.log(`Snapshot: ${path.resolve(cli.snapshot)}`);
   }
   if (cli.json) {
-    writeFileSync(path.resolve(cli.json), JSON.stringify({ reports, total: { snapshots: reports.length, errors, warnings, infos } }, null, 2));
+    writeFileSync(path.resolve(cli.json), JSON.stringify({ reports, total: { snapshots: reports.length, errors, warnings, infos }, feedback }, null, 2));
     console.log(`JSON report: ${path.resolve(cli.json)}`);
   }
   if (cli.markdown) {
-    writeFileSync(path.resolve(cli.markdown), reports.map(fmtMarkdown).join("\n"));
+    const feedbackMd = feedback.findings.length ? ["", "## nsh-devtools feedback lint", "", "| Severity | Rule | File | Line | Message |", "|---|---|---|---|---|",
+      ...feedback.findings.map(f => `| ${f.severity} | ${f.rule} | ${f.file} | ${f.line} | ${String(f.message).replace(/\|/g, "\\|")} |`), ""].join("\n") : "";
+    writeFileSync(path.resolve(cli.markdown), reports.map(fmtMarkdown).join("\n") + feedbackMd);
     console.log(`Markdown report: ${path.resolve(cli.markdown)}`);
   }
-  return errors > 0 || (cli.failOnWarnings && warnings > 0) ? 1 : 0;
+  const allErrors = errors + feedback.summary.errors;
+  const allWarnings = warnings + feedback.summary.warnings;
+  return allErrors > 0 || (cli.failOnWarnings && allWarnings > 0) ? 1 : 0;
 }
 
 const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
