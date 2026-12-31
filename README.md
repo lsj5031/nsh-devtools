@@ -152,6 +152,32 @@ flow `config` block.
 definitions live in
 [`packages/nsh-uicheck/src/rules.ts`](packages/nsh-uicheck/src/rules.ts).
 
+### Source feedback and UX rules
+
+Two source scanners run on the app files before and alongside the snapshot
+rules, so they work even without a flow or a running window. They extend the
+same config and `--config` overrides under `feedback` and `ux` keys.
+
+| Rule | What it catches |
+|---|---|
+| `feedback-swallowed-error` | `catch` or `.catch()` that hides a failure without a message, error state or rethrow |
+| `feedback-async-busy` | an `await` with no busy state first, or a busy state never cleared |
+| `feedback-slow-command` | `send("<slow command>")` with no nearby pending or progress state |
+| `feedback-slow-button` | a button that starts a slow action with no disabled or pending handling |
+| `feedback-retry-reset` | a Retry button that does not clear the failed state or set busy |
+| `ux-image-layer-key` | a main photo layer keyed by mode, index or other UI state instead of the frame |
+| `ux-main-focus-ring` | an unconditional `focusVisibleStyle` or unguarded `focusStyle` on the photo surface |
+| `ux-primary-hidden` | a primary filter or control inside a collapsed More filters list or toggle |
+| `ux-finding-gated` | an analysis finding shown only on conflict or hidden when an AI result exists |
+
+## Self-review before you report
+
+Before you report a UI change or open a review round: run lint, then look at
+the real window at wide and narrow sizes and check the states in
+[`docs/ui-self-review.md`](docs/ui-self-review.md). The report lists the
+screens and states you looked at. A self "looks fine" is not acceptance; an
+independent review must check the same screens before the work is done.
+
 ## How lint sees your app
 
 With nsh 0.10.0 or newer, lint uses a **hybrid** source by default:

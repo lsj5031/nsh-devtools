@@ -11,6 +11,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintFeedbackSource } from "../src/feedback.mjs";
+import { lintUxSource } from "../src/ux.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, "..");
@@ -406,22 +407,34 @@ test("lint", async () => {
   if (feedback.findings.length > cli.max) {
     console.log(`  ... ${feedback.findings.length - cli.max} more feedback finding(s)`);
   }
+  // Source UX rules catch main-stage remounts, forced focus rings, hidden primary filters
+  // and gated analysis findings before a screen is even opened.
+  const ux = lintUxSource(appDir, config.ux ?? {});
+  console.log(`ux source: ${ux.summary.files} file(s), ${ux.summary.errors} error(s), ${ux.summary.warnings} warning(s)`);
+  for (const finding of ux.findings.slice(0, cli.max)) {
+    console.log(`  ${finding.severity.toUpperCase().padEnd(7)} ${finding.rule}: ${finding.message} [${finding.file}:${finding.line}]`);
+  }
+  if (ux.findings.length > cli.max) {
+    console.log(`  ... ${ux.findings.length - cli.max} more ux finding(s)`);
+  }
   if (cli.snapshot) {
     writeFileSync(path.resolve(cli.snapshot), JSON.stringify(payload.snapshots, null, 2));
     console.log(`Snapshot: ${path.resolve(cli.snapshot)}`);
   }
   if (cli.json) {
-    writeFileSync(path.resolve(cli.json), JSON.stringify({ reports, total: { snapshots: reports.length, errors, warnings, infos }, feedback }, null, 2));
+    writeFileSync(path.resolve(cli.json), JSON.stringify({ reports, total: { snapshots: reports.length, errors, warnings, infos }, feedback, ux }, null, 2));
     console.log(`JSON report: ${path.resolve(cli.json)}`);
   }
   if (cli.markdown) {
     const feedbackMd = feedback.findings.length ? ["", "## nsh-devtools feedback lint", "", "| Severity | Rule | File | Line | Message |", "|---|---|---|---|---|",
       ...feedback.findings.map(f => `| ${f.severity} | ${f.rule} | ${f.file} | ${f.line} | ${String(f.message).replace(/\|/g, "\\|")} |`), ""].join("\n") : "";
-    writeFileSync(path.resolve(cli.markdown), reports.map(fmtMarkdown).join("\n") + feedbackMd);
+    const uxMd = ux.findings.length ? ["", "## nsh-devtools ux lint", "", "| Severity | Rule | File | Line | Message |", "|---|---|---|---|---|",
+      ...ux.findings.map(f => `| ${f.severity} | ${f.rule} | ${f.file} | ${f.line} | ${String(f.message).replace(/\|/g, "\\|")} |`), ""].join("\n") : "";
+    writeFileSync(path.resolve(cli.markdown), reports.map(fmtMarkdown).join("\n") + feedbackMd + uxMd);
     console.log(`Markdown report: ${path.resolve(cli.markdown)}`);
   }
-  const allErrors = errors + feedback.summary.errors;
-  const allWarnings = warnings + feedback.summary.warnings;
+  const allErrors = errors + feedback.summary.errors + ux.summary.errors;
+  const allWarnings = warnings + feedback.summary.warnings + ux.summary.warnings;
   return allErrors > 0 || (cli.failOnWarnings && allWarnings > 0) ? 1 : 0;
 }
 
